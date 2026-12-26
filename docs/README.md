@@ -5,6 +5,7 @@ This folder contains the product and engineering record for Avenlo.
 ## Product
 - [Product Brief](PRODUCT_BRIEF.md) — thesis, audience, scope, acceptance criteria and open questions.
 - [Android UI Direction](ANDROID_UI_DIRECTION.md) — visual language, material hierarchy, motion and device quality.
+- [Design System](DESIGN_SYSTEM.md) — semantic tokens, glass materials, typography, shape and motion.
 
 ## Engineering
 - [Architecture](ARCHITECTURE.md) — package boundaries, state flow, persistence, rendering and platform constraints.
