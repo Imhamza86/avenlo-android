@@ -30,6 +30,9 @@ import com.avenlo.app.ui.components.LocalAvenloHazeState
 import com.avenlo.app.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -64,7 +67,18 @@ fun AvenloApp(viewModel: TasksViewModel) {
                 }
             },
             bottomBar = {
-                NavigationBar(containerColor = Color(0xB8182230), tonalElevation = 0.dp) {
+                NavigationBar(
+                    modifier = Modifier.hazeGlass(
+                        input = HazeInput.Sources(hazeState),
+                        style = GlassStyle.regular.then {
+                            tint(Color(0xAA131B29))
+                            shape(RoundedCornerShape(0.dp))
+                            specularIntensity(0.52f)
+                        }
+                    ),
+                    containerColor = Color.Transparent,
+                    tonalElevation = 0.dp
+                ) {
                     Destination.entries.forEach { item ->
                         val icon = when (item) {
                             Destination.TODAY -> Icons.Outlined.Today
