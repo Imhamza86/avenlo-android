@@ -6,18 +6,22 @@ Notable project changes are recorded here. This project is pre-release; entries 
 
 ### Added
 - Interactive browser companion with local task persistence, editing, completion, deletion, search, filters, planner view and basic insights.
+- Installable browser app shell with manifest and service-worker caching.
 - Haze 2.2.0 integration for native refractive glass surfaces.
-- Product, architecture, quality, design and development documentation.
+- Repository contribution templates, Dependabot configuration and engineering documentation.
 
 ### Changed
-- Reworked the browser companion from a static showcase into a usable workspace.
+- Reworked the browser companion from a static showcase into a responsive, app-like workspace.
+- Added a standalone home-screen launch path for the browser companion.
 - Removed the temporary A monogram from the native Today header.
-- Improved native glass surface hierarchy and colour tokens.
+- Added source-backed glass styling to native cards and bottom navigation.
+- Added restrained size-change animation to reusable glass surfaces.
 
 ### Fixed
 - Compose locale handling now observes the active platform locale rather than reading a non-observable default locale.
 
 ### Verification
-- Earlier CI evidence: unit tests and debug APK assembly passed.
-- Earlier CI evidence: Android lint failed on the locale issue; a fix is committed and awaits a fresh complete workflow run.
+- Android CI run 15 passed unit tests, debug APK assembly, Android lint and APK artifact upload for commit f0430db.
+- Android CI run 17 is validating the subsequent bottom-navigation and glass-surface motion refinements.
+- GitHub Pages deployment run 9 succeeded for the interactive browser companion and PWA assets.
 - Physical-device verification remains outstanding.
