@@ -42,11 +42,11 @@ fun AvenloApp(viewModel: TasksViewModel) {
     var editing by remember { mutableStateOf<Task?>(null) }
     var showEditor by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF10131A))) {
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF090D15), Color(0xFF141A28), Color(0xFF0B1119))))) {
         Box(Modifier.size(290.dp).align(Alignment.TopEnd).offset(x = 100.dp, y = (-65).dp)
-            .blur(100.dp).background(Color(0x554C3B8D), CircleShape))
+            .blur(100.dp).background(Color(0x665E4CA5), CircleShape))
         Box(Modifier.size(220.dp).align(Alignment.BottomStart).offset(x = (-80).dp, y = 80.dp)
-            .blur(90.dp).background(Color(0x223B9D98), CircleShape))
+            .blur(90.dp).background(Color(0x3346AFA5), CircleShape))
         Scaffold(
             containerColor = Color.Transparent,
             floatingActionButton = {
@@ -58,7 +58,7 @@ fun AvenloApp(viewModel: TasksViewModel) {
                 }
             },
             bottomBar = {
-                NavigationBar(containerColor = Color(0xE6191E29), tonalElevation = 0.dp) {
+                NavigationBar(containerColor = Color(0xB8182230), tonalElevation = 0.dp) {
                     Destination.entries.forEach { item ->
                         val icon = when (item) {
                             Destination.TODAY -> Icons.Outlined.Today
