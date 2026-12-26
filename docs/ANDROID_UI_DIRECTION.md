@@ -56,10 +56,9 @@ The first viewport contains:
 - date context and a concise human headline;
 - a useful daily progress summary;
 - a focus list with clear open/completed states;
-- a fast capture action;
-- navigation that respects Android system insets.
+- a fast capture action.
 
-Compact widths use bottom navigation. Expanded widths may use a navigation rail. Primary touch targets meet Android guidance.
+The first native slice intentionally omits destination navigation until Planner, Insights and Library have real workflows. When multiple destinations are implemented, compact widths will use bottom navigation and expanded widths may use a navigation rail. Primary touch targets meet Android guidance.
 
 ## 6. Interaction and motion
 
