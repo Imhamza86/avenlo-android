@@ -8,6 +8,7 @@
 <p align="center">
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml/badge.svg"></a>
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml"><img alt="Preview deployment" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml/badge.svg"></a>
+  <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml"><img alt="Preview CI" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml/badge.svg"></a>
   <a href="https://imhamza86.github.io/avenlo-android/"><img alt="Interactive preview" src="https://img.shields.io/badge/preview-interactive-9B8CE5"></a>
 </p>
 
@@ -26,6 +27,7 @@ The product is being developed as a native Android application. A browser compan
 - **[Open the interactive browser workspace](https://imhamza86.github.io/avenlo-android/)** — create, edit, complete and remove tasks; switch views; review progress. Browser data is stored locally in that browser.
 - **[Inspect the Android source](app/src/main/)** — Kotlin, Compose UI, Room persistence and task workflow.
 - **[Follow Android CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml)** — unit tests, debug APK build and lint.
+- **[Follow Preview CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml)** — browser JavaScript, PWA manifest and service-worker validation.
 - **[Download the current debug APK](https://github.com/Imhamza86/avenlo-android/actions/runs/52001488444)** — run 17 artifact; temporary CI download, not a production release.
 - **[Read product and engineering decisions](docs/)** — scope, architecture, quality gates and design direction.
 
