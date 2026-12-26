@@ -31,6 +31,8 @@ dependencies {
     implementation(libs.compose.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.icons)
+    implementation(libs.haze.core)
+    implementation(libs.haze.glass)
     implementation(libs.lifecycle.runtime)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.room.runtime)
