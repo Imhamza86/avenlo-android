@@ -58,6 +58,10 @@ Dependency versions and Android SDK targets will be selected from current offici
     └── (workflow and contribution templates to follow)
 ```
 
+## Live product preview
+
+A browser-based prototype is available through [Avenlo Preview](https://imhamza86.github.io/avenlo-android/). It is a review surface for the visual direction and early interactions; the native Android application is developed separately. See [PREVIEW.md](PREVIEW.md) for details.
+
 ## Development status
 
 This repository currently contains the product and engineering foundation. No production application code or runnable APK is claimed yet.
