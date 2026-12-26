@@ -1,0 +1,41 @@
+name: Preview CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "icon.svg"
+      - "scripts/validate-preview.mjs"
+      - ".github/workflows/preview-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "icon.svg"
+      - "scripts/validate-preview.mjs"
+      - ".github/workflows/preview-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate browser companion
+        run: node scripts/validate-preview.mjs
+      - name: Validate service worker syntax
+        run: node --check sw.js
