@@ -26,10 +26,12 @@ import com.avenlo.app.domain.Task
 import com.avenlo.app.domain.TaskTitleValidator
 import com.avenlo.app.feature.tasks.TasksViewModel
 import com.avenlo.app.ui.components.GlassSurface
+import com.avenlo.app.ui.components.LocalAvenloHazeState
 import com.avenlo.app.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 private enum class Destination(val label: String) {
     TODAY("Today"), PLANNER("Planner"), INSIGHTS("Insights"), LIBRARY("Library")
@@ -41,12 +43,16 @@ fun AvenloApp(viewModel: TasksViewModel) {
     var destination by remember { mutableStateOf(Destination.TODAY) }
     var editing by remember { mutableStateOf<Task?>(null) }
     var showEditor by remember { mutableStateOf(false) }
+    val hazeState = rememberHazeState()
 
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF090D15), Color(0xFF141A28), Color(0xFF0B1119))))) {
+    CompositionLocalProvider(LocalAvenloHazeState provides hazeState) {
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().hazeSource(hazeState).background(Brush.linearGradient(listOf(Color(0xFF090D15), Color(0xFF141A28), Color(0xFF0B1119))))) {
         Box(Modifier.size(290.dp).align(Alignment.TopEnd).offset(x = 100.dp, y = (-65).dp)
             .blur(100.dp).background(Color(0x665E4CA5), CircleShape))
         Box(Modifier.size(220.dp).align(Alignment.BottomStart).offset(x = (-80).dp, y = 80.dp)
             .blur(90.dp).background(Color(0x3346AFA5), CircleShape))
+        }
         Scaffold(
             containerColor = Color.Transparent,
             floatingActionButton = {
@@ -96,6 +102,7 @@ fun AvenloApp(viewModel: TasksViewModel) {
             showEditor = false
             editing = null
         }
+    }
     }
 }
 
