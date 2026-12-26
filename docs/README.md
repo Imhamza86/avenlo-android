@@ -12,6 +12,7 @@ This folder contains the product and engineering record for Avenlo.
 - [Quality Strategy](QUALITY_STRATEGY.md) — definition of done, test layers, accessibility and release gates.
 - [Development Guide](DEVELOPMENT.md) — local setup, build tasks, dependency policy and change workflow.
 - [Release Engineering](RELEASE.md) — engineering, device, privacy and distribution gates.
+- [Physical Device Smoke Test](DEVICE_TEST.md) — install and verify the first native task workflow.
 
 ## Decisions
 - [ADR 0001: Android-first, local-first](decisions/0001-android-first-local-first.md)
