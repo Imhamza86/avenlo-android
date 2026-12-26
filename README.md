@@ -1,90 +1,49 @@
 # Avenlo for Android
 
-<p align="center">
-  <strong>A calmer, more intentional way to make progress.</strong>
-</p>
-
-<p align="center">
-  <em>Make every day count.</em>
-</p>
+<p align="center"><strong>A calmer, more intentional way to make progress.</strong></p>
+<p align="center"><em>Make every day count.</em></p>
 
 ---
 
-> **Project status:** Early product discovery and engineering foundation  
+> **Project status:** Native Android foundation and first task workflow in active development  
 > **Platform:** Android first  
-> **Application ID:** Not yet assigned  
+> **Application ID:** `com.avenlo.app` (development identifier; may change before release)  
 > **Product name:** Avenlo (working brand; trademark, domain and store-name clearance pending)
 
-Avenlo is being developed as a thoughtful personal study and productivity companion. The first release is focused on helping one person plan meaningful work, follow through on it, and understand their progress without turning productivity into another source of pressure.
+Avenlo is a thoughtful personal study and productivity companion. It helps turn intentions into manageable action without becoming a noisy task database or a guilt-driven streak tracker.
 
-The product will begin as a local-first Android application. No account, cloud sync, advertising SDK, or analytics service is required for the initial release.
+## Engineering foundation
 
-## Product principles
+- Kotlin, Android Gradle Plugin and Gradle Kotlin DSL.
+- Jetpack Compose and Material 3, with Avenlo-owned design tokens and glass surfaces.
+- Room / SQLite as the local source of truth.
+- Coroutines, Flow and ViewModel for lifecycle-aware state.
+- GitHub Actions for automated tests, debug builds and lint.
 
-- **Useful before impressive.** Every feature must solve a real user problem.
-- **Calm by default.** Clear hierarchy, restrained motion and low-friction interactions.
-- **Local-first.** Personal data stays on-device in the initial release.
-- **Reliable over clever.** Scheduling, persistence and recovery deserve rigorous testing.
-- **Accessible by design.** Dynamic type, contrast, touch targets and assistive technology are first-class requirements.
-- **Honest progress.** No fabricated metrics, streak pressure or manipulative engagement loops.
+## First vertical slice
 
-## Planned technology
+Create task → view today's tasks → edit task → complete task → restart → verify persistence.
 
-| Area | Direction |
-|---|---|
-| Language | Kotlin |
-| UI | Jetpack Compose + Material 3 foundation with a custom design system |
-| Persistence | Room / SQLite |
-| Async work | Kotlin Coroutines + Flow |
-| Background work | WorkManager; exact alarms only when justified |
-| Build | Gradle Kotlin DSL, wrapper and version catalog |
-| Quality | Unit, integration, UI, accessibility and performance tests |
-| CI | GitHub Actions |
+The first implementation is deliberately narrow. Planner, insights, library, reminders, accounts, sync and AI features will earn their place through product validation rather than appearing as empty promises.
 
-Dependency versions and Android SDK targets will be selected from current official documentation when implementation begins, then pinned and reviewed.
+## Browser preview
 
-## Repository map
+[Avenlo Preview](https://imhamza86.github.io/avenlo-android/) is a separate review surface for the native app's current visual direction. It is not the Android application and does not share its runtime or persistence.
 
-```text
-.
-├── README.md
-├── docs/
-│   ├── PRODUCT_BRIEF.md
-│   ├── ARCHITECTURE.md
-│   ├── QUALITY_STRATEGY.md
-│   └── decisions/
-│       └── 0001-android-first-local-first.md
-└── .github/
-    └── (workflow and contribution templates to follow)
-```
+## Build and verification
 
-## Live product preview
+Android CI installs Gradle 9.6.0 and Android SDK 37, then runs unit tests, a debug build and Android lint. The Gradle Wrapper and cloud build are still being validated. No APK or device verification is claimed until those checks have actually run.
 
-A browser-based prototype is available through [Avenlo Preview](https://imhamza86.github.io/avenlo-android/). It is a review surface for the visual direction and early interactions; the native Android application is developed separately. See [PREVIEW.md](PREVIEW.md) for details.
+## Documentation
 
-## Development status
+- [Product brief](docs/PRODUCT_BRIEF.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Quality strategy](docs/QUALITY_STRATEGY.md)
+- [Android UI direction](docs/ANDROID_UI_DIRECTION.md)
 
-This repository currently contains the product and engineering foundation. No production application code or runnable APK is claimed yet.
+## Privacy posture
 
-The implementation sequence will be:
-
-1. Validate product scope and core user journeys.
-2. Establish the Android project, build configuration and CI.
-3. Implement the design system and navigation shell.
-4. Build the first end-to-end user workflow with local persistence.
-5. Add reminders only after scheduling semantics and platform constraints are designed.
-6. Expand through tested, documented increments.
-
-## Privacy and security
-
-The initial product is designed to work without an account or remote backend. Sensitive data should not be logged. Database migrations, backup behavior, exported data and notification content will receive explicit privacy review before release.
-
-See [Product Brief](docs/PRODUCT_BRIEF.md), [Architecture](docs/ARCHITECTURE.md), [Quality Strategy](docs/QUALITY_STRATEGY.md) and [Architecture Decision Record 0001](docs/decisions/0001-android-first-local-first.md).
-
-## Naming notice
-
-Avenlo is a working product name, not a representation of trademark availability or legal clearance. Public branding and store publication are gated on appropriate name, domain and trademark checks.
+The initial release is local-first. No account, remote backend, advertising SDK or analytics service is required for the first task workflow. Task content must not be written to diagnostic logs.
 
 ---
-
 Built deliberately. Improved continuously.
