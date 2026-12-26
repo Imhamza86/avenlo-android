@@ -36,17 +36,19 @@ import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
-private enum class Destination(val label: String) {
-    TODAY("Today"), PLANNER("Planner"), INSIGHTS("Insights"), LIBRARY("Library")
-}
-
 @Composable
 fun AvenloApp(viewModel: TasksViewModel) {
     val tasks by viewModel.tasks.collectAsState()
-    var destination by remember { mutableStateOf(Destination.TODAY) }
     var editing by remember { mutableStateOf<Task?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     val hazeState = rememberHazeState()
+    val fabGlassStyle = remember {
+        GlassStyle.regular.then {
+            tint(Violet.copy(alpha = 0.18f))
+            shape(RoundedCornerShape(20.dp))
+            specularIntensity(0.68f)
+        }
+    }
 
     CompositionLocalProvider(LocalAvenloHazeState provides hazeState) {
     Box(Modifier.fillMaxSize()) {
@@ -59,53 +61,26 @@ fun AvenloApp(viewModel: TasksViewModel) {
         Scaffold(
             containerColor = Color.Transparent,
             floatingActionButton = {
-                if (destination == Destination.TODAY || destination == Destination.PLANNER) {
-                    FloatingActionButton(onClick = { editing = null; showEditor = true },
-                        containerColor = Violet, contentColor = Ink, shape = RoundedCornerShape(20.dp)) {
-                        Icon(Icons.Outlined.Add, contentDescription = "Add task")
-                    }
-                }
-            },
-            bottomBar = {
-                NavigationBar(
+                FloatingActionButton(
+                    onClick = { editing = null; showEditor = true },
                     modifier = Modifier.hazeGlass(
                         input = HazeInput.Sources(hazeState),
-                        style = GlassStyle.regular.then {
-                            tint(Color(0xAA131B29))
-                            shape(RoundedCornerShape(0.dp))
-                            specularIntensity(0.52f)
-                        }
+                        style = fabGlassStyle
                     ),
                     containerColor = Color.Transparent,
-                    tonalElevation = 0.dp
+                    contentColor = Violet,
+                    shape = RoundedCornerShape(20.dp)
                 ) {
-                    Destination.entries.forEach { item ->
-                        val icon = when (item) {
-                            Destination.TODAY -> Icons.Outlined.Today
-                            Destination.PLANNER -> Icons.Outlined.CalendarMonth
-                            Destination.INSIGHTS -> Icons.Outlined.Insights
-                            Destination.LIBRARY -> Icons.Outlined.BookmarkBorder
-                        }
-                        NavigationBarItem(selected = destination == item, onClick = { destination = item },
-                            icon = { Icon(icon, contentDescription = item.label) }, label = { Text(item.label) })
-                    }
+                    Icon(Icons.Outlined.Add, contentDescription = "Add task")
                 }
             }
         ) { padding ->
-            if (destination == Destination.TODAY) {
-                TodayScreen(tasks, viewModel::toggleTask, { editing = it; showEditor = true }, Modifier.padding(padding))
-            } else {
-                Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(destination.label, style = MaterialTheme.typography.headlineLarge, color = Mist)
-                    GlassSurface(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(22.dp)) {
-                            Text("Taking shape.", color = Mist, style = MaterialTheme.typography.titleMedium)
-                            Spacer(Modifier.height(8.dp))
-                            Text("This space will grow when it has a clear job to do. Your daily focus is ready.", color = Muted)
-                        }
-                    }
-                }
-            }
+            TodayScreen(
+                tasks = tasks,
+                onToggle = viewModel::toggleTask,
+                onEdit = { editing = it; showEditor = true },
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 
@@ -118,6 +93,7 @@ fun AvenloApp(viewModel: TasksViewModel) {
         }
     }
     }
+    }
 }
 
 @Composable
@@ -126,7 +102,7 @@ private fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onEdit: (Ta
     val progress = if (tasks.isEmpty()) 0f else completed.toFloat() / tasks.size
     val locale = LocalLocale.current.platformLocale
     val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(22.dp, 28.dp, 22.dp, 112.dp),
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(22.dp, 28.dp, 22.dp, 32.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
