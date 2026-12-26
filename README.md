@@ -97,7 +97,7 @@ Dependencies are pinned in the Gradle version catalog. Haze documentation: https
 
 ## Development
 
-See the [Documentation Index](docs/README.md) for the full document map, and the [Development Guide](docs/DEVELOPMENT.md) for environment requirements, build commands and workflow conventions. See [Contributing](CONTRIBUTING.md) before opening a change.
+See the [Documentation Index](docs/README.md) for the full document map, the [Development Guide](docs/DEVELOPMENT.md) for engineering setup, and the [Physical Device Smoke Test](docs/DEVICE_TEST.md) for installing and reviewing a debug APK. See [Contributing](CONTRIBUTING.md) before opening a change.
 
 The current CI runner provisions Gradle 9.6.0 and Android SDK API 37.1. The Android SDK platform is a preview channel dependency; re-evaluate it before any release and prefer the latest stable compile SDK that satisfies the pinned Compose toolchain. The repository does not yet claim a verified Gradle Wrapper or a physical-device build.
 
