@@ -33,7 +33,7 @@ The first launch seeds clearly illustrative example tasks so the interface is im
 - It does not prove Android lifecycle, accessibility, performance, notifications or offline database behaviour.
 - It does not establish that a future native screen is complete simply because a browser screen exists.
 
-The native app and browser companion are developed in parallel against the same product intent. Differences must be documented and resolved as the native implementation grows.
+The native app and browser companion are developed in parallel against the same product intent. The browser's Planner, Insights and Library views are exploratory review surfaces; the current native implementation is focused on the Today task workflow. Differences must be documented and resolved as native milestones are implemented.
 
 ## Deployment
 
