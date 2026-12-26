@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Avenlo — Interactive Workspace",
+  "short_name": "Avenlo",
+  "description": "A quiet, glass-layered workspace for daily focus.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090d15",
+  "theme_color": "#090d15",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
