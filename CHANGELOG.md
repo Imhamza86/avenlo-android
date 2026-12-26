@@ -14,7 +14,8 @@ Notable project changes are recorded here. This project is pre-release; entries 
 - Reworked the browser companion from a static showcase into a responsive, app-like workspace.
 - Added a standalone home-screen launch path for the browser companion.
 - Removed the temporary A monogram from the native Today header.
-- Added source-backed glass styling to native cards and bottom navigation.
+- Added source-backed glass styling to native task surfaces and the floating action button.
+- Removed unimplemented native navigation destinations so the first release exposes only working functionality.
 - Added restrained size-change animation to reusable glass surfaces.
 
 ### Fixed
