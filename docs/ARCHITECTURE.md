@@ -1,131 +1,135 @@
-# Architecture Baseline
+# Architecture
 
-**Status:** Proposed architecture; implementation details will be validated against current Android guidance and pinned dependencies.
+**Status:** Active implementation baseline  
+**Scope:** First native Android milestone  
+**Architecture style:** Single Android application module with feature-oriented packages  
+**Last reviewed:** 2026-12-27
 
-## 1. Architectural goals
+## 1. Constraints
 
-- Local-first operation with no required network connection.
-- Clear separation between UI, domain rules and data access.
-- Testable business logic.
-- Predictable lifecycle and background behavior.
-- Small dependency surface and explicit permissions.
-- Future extension points for optional sync without making the first release depend on a backend.
+- Android is the first and only native platform.
+- The first workflow must operate offline.
+- No account or remote backend is required.
+- The project is developed and reviewed through GitHub and cloud CI; builds must be reproducible without relying on a developer's local machine state.
+- The browser companion is a separate review surface and must not be confused with native runtime behaviour.
 
-## 2. Technology direction
+## 2. Runtime stack
 
-- Kotlin for application code.
-- Jetpack Compose for declarative UI.
-- Material 3 as a foundation, with Avenlo-owned tokens and components.
-- Room over SQLite for structured local persistence.
-- Kotlin Coroutines and Flow for asynchronous work and observable state.
-- WorkManager for deferrable, constraint-aware background work.
-- AlarmManager only if a validated user requirement needs time-critical behavior and current Android policy permits it.
-- Gradle Kotlin DSL, Gradle Wrapper and version catalog.
-- GitHub Actions for repeatable build and test automation.
+| Layer | Implementation |
+|---|---|
+| UI | Jetpack Compose |
+| Design primitives | Material 3 + Avenlo design tokens |
+| Glass rendering | Haze 2.2.0 |
+| Screen state | ViewModel + StateFlow |
+| Async work | Kotlin Coroutines and Flow |
+| Persistence | Room over SQLite |
+| Build configuration | Gradle Kotlin DSL and version catalog |
+| CI | GitHub Actions |
 
-Exact library and SDK versions are intentionally not frozen in this planning document. They must be checked against official release notes and compatibility matrices when the Android project is generated.
+The Haze dependency is used for source-backed blur and refractive Glass. Its renderer may use a fallback on older devices or when platform capabilities are unavailable. Visual effects are not a correctness dependency.
 
-## 3. Proposed module structure
+## 3. Package boundaries
 
-Start with a single application module unless code ownership or build performance gives a concrete reason to split it.
+The current project remains one Gradle module. Packages are organized by responsibility rather than creating premature Gradle modules.
 
-Within the app, keep package boundaries explicit:
+- app — Activity and application composition.
+- data — Room entities, DAO, database and repository implementation.
+- domain — task model and validation rules.
+- feature.tasks — task ViewModel and task workflow coordination.
+- ui — application shell, screens and dialogs.
+- ui.components — reusable Avenlo surfaces and components.
+- ui.theme — semantic colours and Material theme.
 
-```text
-app/
-  src/main/
-    java/.../avenlo/
-      app/          # Application class and app-level wiring
-      navigation/  # Navigation graph and destinations
-      core/
-        design/    # Theme, tokens and reusable UI components
-        model/     # Shared value types only when justified
-        database/  # Room database, entities and DAOs
-      feature/
-        home/      # Daily overview
-        tasks/     # Task capture, edit and completion
-      domain/      # Use cases and business rules
-      data/        # Repository implementations and mappings
-```
-
-Avoid creating empty abstractions for hypothetical future features. Extract modules when there is a measurable reason.
+Do not add packages or abstractions solely for hypothetical future features.
 
 ## 4. Dependency direction
 
-- UI depends on domain-facing state and actions.
-- Domain rules do not depend on Android UI classes or Room.
-- Data implementations satisfy repository contracts.
-- Room entities remain persistence details; map them to domain models where that separation adds value.
-- Android framework APIs stay at platform boundaries.
+- Compose UI observes state and emits user intent.
+- ViewModels coordinate UI actions and repository calls.
+- Domain rules remain independent of Compose and Room.
+- Repository interfaces describe the data operations required by the feature.
+- Room entities and DAO queries remain persistence details.
+- The repository maps persistence records into domain-facing task models.
 
-## 5. State and UI
+No UI component should issue SQL or hold a direct database reference.
 
-- Compose screens render immutable UI state.
-- User intent is sent through explicit events/actions.
-- ViewModels coordinate screen state and call domain/data interfaces.
-- Coroutines are scoped to lifecycle-aware owners.
-- Flow is used for observable local data where it improves correctness.
-- UI state must represent loading, empty, content and recoverable error conditions.
+## 5. Task data lifecycle
 
-## 6. Persistence
+1. The user submits a title and optional detail.
+2. Domain validation normalizes the title and rejects invalid input.
+3. The ViewModel invokes the repository in a coroutine.
+4. The repository creates a Room entity with timestamps and planned date.
+5. Room emits the updated query through Flow.
+6. The ViewModel exposes observable state.
+7. Compose recomposes from the new state.
 
-Room is the source of truth for the first release.
+Room is the native source of truth. UI-only optimistic state must not become a second durable task store.
 
-Initial data modeling should remain small. Candidate concepts:
-- Task: stable ID, title, optional description, status, created/updated timestamps, optional planned date/time, ordering metadata.
-- Completion history: only if product research shows that event history is needed; do not duplicate state without a clear purpose.
+## 6. Persistence model
 
-Schema migrations must be tested. Avoid destructive migration fallbacks in release builds.
+The current task record contains a stable identifier, title, optional detail, planned date, completion state and timestamps. Keep the model small until a validated requirement needs more fields.
 
-## 7. Time and reminders
+Rules:
+- Store date-only planning values as ISO local dates where the feature is date-based.
+- Store instants as epoch timestamps where an actual instant is required.
+- Avoid storing formatted display strings.
+- Do not add completion-history tables until history and undo requirements are clear.
+- Never use destructive migration fallback in a release build.
+- Test migrations when the schema changes.
 
-Time-based behavior is a correctness and trust boundary.
+## 7. Glass and rendering architecture
 
-Before implementation, define:
-- whether stored values represent an instant, local date, or local wall-clock time;
-- behavior when the device time zone changes;
-- daylight-saving transitions;
+Haze is integrated at the reusable GlassSurface boundary. The screen provides a shared Haze source; foreground surfaces consume that source using HazeInput.Sources.
+
+Design rules:
+- Use Glass for distinct foreground layers such as cards, navigation and focused controls.
+- Prefer Regular material for text-heavy panels; Clear is better suited to controls where the backdrop should remain visible.
+- Do not place glass over a visually noisy background without checking text contrast.
+- Do not rely on refraction or colour separation alone to communicate meaning.
+- Respect reduced-motion and reduced-transparency preferences.
+- Profile source capture, scrolling and recomposition on representative hardware.
+- Keep a non-glass fallback for unsupported or degraded rendering paths.
+
+Reference: https://chrisbanes.github.io/haze/
+
+## 8. Time and scheduling
+
+The first task workflow is date-based and does not promise notification delivery.
+
+Before adding reminders, define:
+- local date versus instant semantics;
+- time-zone changes and daylight-saving transitions;
+- missed reminder behaviour;
 - reboot and app-update rescheduling;
-- permission denial and exact-alarm eligibility;
+- permission denial and revocation;
 - Doze and battery restrictions;
-- duplicate prevention and idempotency;
-- missed or late reminder semantics;
-- notification privacy and lock-screen content.
+- exact-alarm eligibility and policy;
+- duplicate prevention and idempotency.
 
-WorkManager is for deferrable work, not a guarantee of exact wall-clock delivery. Android may delay work due to system constraints. Exact alarms require separate justification and policy review.
+WorkManager is for deferrable work, not guaranteed wall-clock delivery. Exact alarms require a separate product and platform decision.
 
-## 8. Networking and backend
+## 9. Network and backend
 
-No remote backend is required for the first release.
+No backend is required for the first release.
 
-If account-based sync becomes a validated requirement, evaluate a backend such as Supabase with:
-- explicit authentication and authorization design;
-- row-level security policies;
-- conflict resolution and offline queue semantics;
-- data export and account deletion flows;
-- threat modeling and privacy review.
+If sync becomes a validated requirement, design authentication, authorization, row-level security, offline queues, conflict resolution, export, account deletion and threat models before selecting a service. A backend must solve a demonstrated product problem.
 
-Do not add a backend merely to make the architecture appear scalable.
+## 10. Security and privacy
 
-## 9. Security and privacy boundaries
+- No secrets in source control.
+- No sensitive task text in diagnostic logs.
+- Request only permissions needed by an implemented feature.
+- Review backup and device-transfer behaviour.
+- Validate imported data before persistence.
+- Document actual data flows before any public release.
+- The browser companion uses browser local storage and is isolated from Room.
 
-- No secrets committed to the repository.
-- No sensitive task text in logs, analytics or crash breadcrumbs.
-- Request only runtime permissions that support a clear user-facing feature.
-- Review Android backup and device-transfer behavior.
-- Validate exported/imported data before use.
-- Use secure storage only if a genuine secret or credential is introduced.
-- Document data collection accurately before any store submission.
+## 11. Build and delivery
 
-## 10. Build and delivery
+Android CI currently provisions JDK 17, Gradle 9.6.0 and Android SDK API 37.1, then runs unit tests, assembles a debug APK and runs lint. API 37.1 is a preview SDK platform; it must be revisited before release.
 
-- Commit the Gradle Wrapper and version catalog.
-- Pin dependency versions and review updates deliberately.
-- CI should run formatting/lint, unit tests and debug compilation.
-- Release signing material must never be committed.
-- CI secrets belong in GitHub Actions secrets or a suitable secret manager, never source files.
-- Produce installable artifacts only after the build pipeline is verified.
+The repository still needs a committed and validated Gradle Wrapper. CI success is not equivalent to physical-device verification.
 
-## 11. Future evolution
+## 12. Evolution policy
 
-Potential later capabilities include sync, iOS, widgets and integrations. Each requires a separate product decision and architecture review. The initial Android codebase should remain straightforward rather than carrying speculative abstractions.
+New modules, services and dependencies require a concrete need, an owner, a failure-mode review and an observable benefit. Keep the first app simple enough to understand end to end.
