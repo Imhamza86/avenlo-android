@@ -26,6 +26,7 @@ The product is being developed as a native Android application. A browser compan
 - **[Open the interactive browser workspace](https://imhamza86.github.io/avenlo-android/)** — create, edit, complete and remove tasks; switch views; review progress. Browser data is stored locally in that browser.
 - **[Inspect the Android source](app/src/main/)** — Kotlin, Compose UI, Room persistence and task workflow.
 - **[Follow Android CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml)** — unit tests, debug APK build and lint.
+- **[Download the current debug APK](https://github.com/Imhamza86/avenlo-android/actions/runs/52001488444)** — run 17 artifact; temporary CI download, not a production release.
 - **[Read product and engineering decisions](docs/)** — scope, architecture, quality gates and design direction.
 
 The browser companion is a functional prototype, not the Android binary. On Android Chrome, it can be added to the home screen and opened in a standalone window. It does not connect to the Android Room database. The native app remains the source of truth for Android behaviour.
