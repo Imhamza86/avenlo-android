@@ -1,5 +1,6 @@
 package com.avenlo.app.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -67,7 +68,7 @@ fun GlassSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.()
             )
     }
     Box(
-        modifier.shadow(24.dp, shape, clip = false)
+        modifier.animateContentSize().shadow(24.dp, shape, clip = false)
             .then(material)
     ) {
         Box(
