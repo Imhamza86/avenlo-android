@@ -5,6 +5,7 @@ plugins {
 }
 android {
     namespace = "com.avenlo.app"
+    // API 37; CI installs the current 37.1 SDK platform.
     compileSdk = 37
     defaultConfig {
         applicationId = "com.avenlo.app"
