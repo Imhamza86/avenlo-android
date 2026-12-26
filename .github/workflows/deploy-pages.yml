@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "icon.svg"
       - "PREVIEW.md"
       - ".nojekyll"
       - ".github/workflows/deploy-pages.yml"
