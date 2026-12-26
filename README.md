@@ -1,49 +1,109 @@
-# Avenlo for Android
+# Avenlo
 
-<p align="center"><strong>A calmer, more intentional way to make progress.</strong></p>
-<p align="center"><em>Make every day count.</em></p>
+<p align="center">
+  <strong>A quiet, tactile workspace for intentional daily progress.</strong><br>
+  <sub>Android-first · Local-first · Kotlin · Jetpack Compose</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml/badge.svg"></a>
+  <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml"><img alt="Preview deployment" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml/badge.svg"></a>
+  <a href="https://imhamza86.github.io/avenlo-android/"><img alt="Interactive preview" src="https://img.shields.io/badge/preview-interactive-9B8CE5"></a>
+</p>
+
+---
+
+## Product
+
+Avenlo is a personal study and productivity workspace designed to make the next meaningful action easier to see, start and finish. It should feel calm and tactile—not like a project-management dashboard, a streak machine or a notification funnel.
+
+The product is being developed as a native Android application. A browser companion is published alongside it so the interface and interaction model can be reviewed from a phone without installing a build.
+
+**Avenlo is a working product name.** Brand identity, trademark, domain and app-store clearance are not yet complete. The current wordmark is typographic placeholder treatment, not a final logo.
+
+## Explore the current build
+
+- **[Open the interactive browser workspace](https://imhamza86.github.io/avenlo-android/)** — create, edit, complete and remove tasks; switch views; review progress. Browser data is stored locally in that browser.
+- **[Inspect the Android source](app/src/main/)** — Kotlin, Compose UI, Room persistence and task workflow.
+- **[Follow Android CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml)** — unit tests, debug APK build and lint.
+- **[Read product and engineering decisions](docs/)** — scope, architecture, quality gates and design direction.
+
+The browser companion is a functional prototype, not the Android binary. It does not connect to the Android Room database. The native app remains the source of truth for Android behaviour.
+
+## Current implementation
+
+| Area | Current state |
+|---|---|
+| Native Android shell | Kotlin + Jetpack Compose + Material 3 |
+| Daily tasks | Create, edit, complete and observe tasks |
+| Persistence | Room / SQLite, local-first |
+| Visual material | Avenlo tokens and Haze glass rendering integration |
+| Browser companion | Interactive task workspace with browser-local persistence |
+| Automated checks | Unit tests, debug APK build and Android lint workflow |
+| Device verification | Not yet recorded |
+| Public release | Not scheduled |
+
+A green APK build is not a device test. Each milestone is reported separately as implemented, automated-tested, or device-verified.
+
+## First end-to-end milestone
+
+1. Create a task for today.
+2. See it in the daily focus list.
+3. Edit its title or detail.
+4. Complete and reopen it.
+5. Close and relaunch the Android process.
+6. Confirm the Room record remains correct.
+
+The browser companion makes the interaction model inspectable while the native implementation is developed. It is not used as evidence that Android persistence or platform behaviour works.
+
+## Technology
+
+| Concern | Choice | Why |
+|---|---|---|
+| Language | Kotlin | Native Android development |
+| UI | Jetpack Compose + Material 3 | Declarative UI and platform semantics |
+| Glass effects | Haze 2.2.0 | Source-backed blur, refraction and lighting |
+| Persistence | Room / SQLite | Durable local source of truth |
+| Async state | Coroutines, Flow, ViewModel | Lifecycle-aware data flow |
+| Build | Gradle Kotlin DSL + version catalog | Reproducible dependency configuration |
+| Automation | GitHub Actions | Repeatable verification and preview deployment |
+| Browser companion | HTML, CSS and JavaScript | Direct mobile review without a native install |
+
+Dependencies are pinned in the Gradle version catalog. Haze documentation: https://chrisbanes.github.io/haze/
+
+## Repository map
+
+- app/ — native Android application.
+- docs/ — product specifications, architecture, design system and engineering policies.
+- docs/decisions/ — Architecture Decision Records (ADRs).
+- .github/workflows/ — Android CI and GitHub Pages deployment.
+- index.html — interactive browser companion.
+- PREVIEW.md — how the browser companion behaves and what it does not prove.
+
+## Engineering principles
+
+1. **Correctness before breadth.** A small feature that survives real use is worth more than a large menu of placeholders.
+2. **Local-first by default.** The first task workflow must work without an account or network.
+3. **Material with a purpose.** Glass, blur, refraction and animation must clarify hierarchy and interaction, not obscure content.
+4. **Accessible by construction.** Semantics, touch targets, contrast, text scaling and reduced motion are part of implementation.
+5. **Measured performance.** Effects are profiled on representative hardware; visual quality does not excuse jank or excess battery use.
+6. **Evidence-based status.** Code committed, CI passed, APK produced and physical-device tested are distinct claims.
+7. **Document decisions, not theatre.** Documentation records real constraints, trade-offs, ownership and verification.
+
+## Development
+
+See the [Development Guide](docs/DEVELOPMENT.md) for environment requirements, build commands and workflow conventions. See [Contributing](CONTRIBUTING.md) before opening a change.
+
+The current CI runner provisions Gradle 9.6.0 and Android SDK API 37.1. The Android SDK platform is a preview channel dependency; re-evaluate it before any release and prefer the latest stable compile SDK that satisfies the pinned Compose toolchain. The repository does not yet claim a verified Gradle Wrapper or a physical-device build.
+
+## Privacy
+
+The first native milestone stores tasks on-device in Room. The browser companion stores its own sample workspace in browser local storage. Neither requires an account or sends task content to a project backend. See [Security and Privacy](SECURITY.md).
+
+## Status and roadmap
+
+The authoritative scope and milestone gates live in [Product Brief](docs/PRODUCT_BRIEF.md) and [Quality Strategy](docs/QUALITY_STRATEGY.md). Planned areas such as reminders, sync, accounts, AI assistance and iOS are not represented as shipped features.
 
 ---
 
-> **Project status:** Native Android foundation and first task workflow in active development  
-> **Platform:** Android first  
-> **Application ID:** `com.avenlo.app` (development identifier; may change before release)  
-> **Product name:** Avenlo (working brand; trademark, domain and store-name clearance pending)
-
-Avenlo is a thoughtful personal study and productivity companion. It helps turn intentions into manageable action without becoming a noisy task database or a guilt-driven streak tracker.
-
-## Engineering foundation
-
-- Kotlin, Android Gradle Plugin and Gradle Kotlin DSL.
-- Jetpack Compose and Material 3, with Avenlo-owned design tokens and glass surfaces.
-- Room / SQLite as the local source of truth.
-- Coroutines, Flow and ViewModel for lifecycle-aware state.
-- GitHub Actions for automated tests, debug builds and lint.
-
-## First vertical slice
-
-Create task → view today's tasks → edit task → complete task → restart → verify persistence.
-
-The first implementation is deliberately narrow. Planner, insights, library, reminders, accounts, sync and AI features will earn their place through product validation rather than appearing as empty promises.
-
-## Browser preview
-
-[Avenlo Preview](https://imhamza86.github.io/avenlo-android/) is a separate review surface for the native app's current visual direction. It is not the Android application and does not share its runtime or persistence.
-
-## Build and verification
-
-Android CI installs Gradle 9.6.0 and Android SDK 37, then runs unit tests, a debug build and Android lint. The Gradle Wrapper and cloud build are still being validated. No APK or device verification is claimed until those checks have actually run.
-
-## Documentation
-
-- [Product brief](docs/PRODUCT_BRIEF.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Quality strategy](docs/QUALITY_STRATEGY.md)
-- [Android UI direction](docs/ANDROID_UI_DIRECTION.md)
-
-## Privacy posture
-
-The initial release is local-first. No account, remote backend, advertising SDK or analytics service is required for the first task workflow. Task content must not be written to diagnostic logs.
-
----
-Built deliberately. Improved continuously.
+<p align="center"><sub>Built carefully. Verified honestly. Improved continuously.</sub></p>
