@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,7 +103,8 @@ fun AvenloApp(viewModel: TasksViewModel) {
 private fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onEdit: (Task) -> Unit, modifier: Modifier = Modifier) {
     val completed = tasks.count { it.isCompleted }
     val progress = if (tasks.isEmpty()) 0f else completed.toFloat() / tasks.size
-    val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
+    val locale = LocalLocale.current.platformLocale
+    val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(22.dp, 28.dp, 22.dp, 112.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         item {
@@ -113,11 +115,10 @@ private fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onEdit: (Ta
                     Text("Make room\nfor what matters.", color = Mist, style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.SemiBold, lineHeight = 37.sp)
                 }
-                GlassSurface(Modifier.size(52.dp)) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("A", color = Violet, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                Box(
+                    Modifier.size(12.dp).clip(CircleShape)
+                        .background(Brush.radialGradient(listOf(Aqua, Violet.copy(alpha = 0.55f), Color.Transparent)))
+                )
             }
         }
         item {
