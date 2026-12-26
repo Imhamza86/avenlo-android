@@ -1,5 +1,6 @@
 package com.avenlo.app.domain
 
+/** Normalizes task names and keeps invalid input out of the persistence layer. */
 object TaskTitleValidator {
     const val MAX_LENGTH = 120
     fun normalize(title: String) = title.trim().replace(Regex("\\s+"), " ")
