@@ -10,8 +10,10 @@ This repository-root page is an interactive browser prototype for reviewing the 
 
 Prototype data lives in page memory only. Reloading resets it; no account or server is involved.
 
-## GitHub Pages
-Configure Pages to use **Deploy from a branch**, branch **main**, folder **/ (root)**. The page is plain HTML/CSS/JavaScript and needs no build step. Commits to main publish automatically.
+## GitHub Pages deployment
+The preview is published from the repository root by the GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. Every relevant push to `main` uploads the root site and deploys it to GitHub Pages.
+
+In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** (not Deploy from a branch).
 
 ## Native app
 The actual application remains Kotlin + Jetpack Compose. This prototype helps validate layout, hierarchy, copy and interaction. It does not prove Android persistence, accessibility, performance or platform behavior.
