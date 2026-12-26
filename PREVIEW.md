@@ -1,19 +1,38 @@
-# Avenlo product preview
+# Interactive browser companion
 
-This repository-root page is an interactive browser prototype for reviewing the Avenlo visual direction and core task interactions. It is a companion to the native Android app, not the Android app itself.
+**Live preview:** https://imhamza86.github.io/avenlo-android/  
+**Role:** Product review surface for the Avenlo interaction and visual direction  
+**Current version:** 0.3
 
-## Try it
-- Toggle tasks between open and complete.
-- Add a task and category.
-- Explore Today, Focus and Progress navigation states.
-- Reset the demo and switch the page theme.
+## What you can do
 
-Prototype data lives in page memory only. Reloading resets it; no account or server is involved.
+- Add a task with title, detail, category and date.
+- Edit an existing task.
+- Complete or reopen a task.
+- Delete a task.
+- Search and filter today's tasks.
+- Switch between Today, Planner, Insights and Library views.
+- Review a seven-day planning strip and select a date.
+- Review basic completion summaries.
+- Reset the browser workspace to its example data.
 
-## GitHub Pages deployment
-The preview is published from the repository root by the GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. Every relevant push to `main` uploads the root site and deploys it to GitHub Pages.
+## Persistence and privacy
 
-In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** (not Deploy from a branch).
+The browser companion uses localStorage in the current browser profile. Data stays in that browser and is not synchronized with the native Android app, GitHub, or a remote service. Clearing site data or using a different browser/device will produce a separate workspace.
 
-## Native app
-The actual application remains Kotlin + Jetpack Compose. This prototype helps validate layout, hierarchy, copy and interaction. It does not prove Android persistence, accessibility, performance or platform behavior.
+The first launch seeds clearly illustrative example tasks so the interface is immediately inspectable. Use **Reset demo** to restore those examples.
+
+## What this preview does not prove
+
+- It is not an APK and does not run Kotlin or Jetpack Compose.
+- It does not use the Android Room database.
+- It does not prove Android lifecycle, accessibility, performance, notifications or offline database behaviour.
+- It does not establish that a future native screen is complete simply because a browser screen exists.
+
+The native app and browser companion are developed in parallel against the same product intent. Differences must be documented and resolved as the native implementation grows.
+
+## Deployment
+
+The GitHub Actions workflow at .github/workflows/deploy-pages.yml publishes the repository-root static site to GitHub Pages. It runs on relevant pushes to main and can be manually dispatched from Actions.
+
+GitHub Pages source must be set to **GitHub Actions** in repository settings.
