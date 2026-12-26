@@ -4,6 +4,10 @@
 **Role:** Product review surface for the Avenlo interaction and visual direction  
 **Current version:** 0.3
 
+## Open it like an app
+
+On Android, open the live preview in Chrome. If Chrome offers **Install preview**, use it; otherwise open the browser menu and choose **Add to Home screen**. The installed companion opens in a standalone window and caches the app shell for later visits. It remains a browser prototype, not a native APK. The current icon is a temporary abstract glass placeholder, not the final Avenlo identity.
+
 ## What you can do
 
 - Add a task with title, detail, category and date.
@@ -18,7 +22,7 @@
 
 ## Persistence and privacy
 
-The browser companion uses localStorage in the current browser profile. Data stays in that browser and is not synchronized with the native Android app, GitHub, or a remote service. Clearing site data or using a different browser/device will produce a separate workspace.
+The browser companion uses localStorage in the current browser profile. Its static app shell is cached by a service worker after the first successful visit; external font downloads may still require connectivity. Data stays in that browser and is not synchronized with the native Android app, GitHub, or a remote service. Clearing site data or using a different browser/device will produce a separate workspace.
 
 The first launch seeds clearly illustrative example tasks so the interface is immediately inspectable. Use **Reset demo** to restore those examples.
 
