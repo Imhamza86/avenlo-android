@@ -28,7 +28,7 @@ The product is being developed as a native Android application. A browser compan
 - **[Follow Android CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml)** — unit tests, debug APK build and lint.
 - **[Read product and engineering decisions](docs/)** — scope, architecture, quality gates and design direction.
 
-The browser companion is a functional prototype, not the Android binary. It does not connect to the Android Room database. The native app remains the source of truth for Android behaviour.
+The browser companion is a functional prototype, not the Android binary. On Android Chrome, it can be added to the home screen and opened in a standalone window. It does not connect to the Android Room database. The native app remains the source of truth for Android behaviour.
 
 ## Current implementation
 
@@ -75,6 +75,8 @@ Dependencies are pinned in the Gradle version catalog. Haze documentation: https
 
 - app/ — native Android application.
 - docs/ — product specifications, architecture, design system and engineering policies.
+- CONTRIBUTING.md / SECURITY.md / CHANGELOG.md — repository governance and project history.
+- .github/ISSUE_TEMPLATE/ — structured bug and feature intake.
 - docs/decisions/ — Architecture Decision Records (ADRs).
 - .github/workflows/ — Android CI and GitHub Pages deployment.
 - index.html — interactive browser companion.
@@ -92,7 +94,7 @@ Dependencies are pinned in the Gradle version catalog. Haze documentation: https
 
 ## Development
 
-See the [Development Guide](docs/DEVELOPMENT.md) for environment requirements, build commands and workflow conventions. See [Contributing](CONTRIBUTING.md) before opening a change.
+See the [Documentation Index](docs/README.md) for the full document map, and the [Development Guide](docs/DEVELOPMENT.md) for environment requirements, build commands and workflow conventions. See [Contributing](CONTRIBUTING.md) before opening a change.
 
 The current CI runner provisions Gradle 9.6.0 and Android SDK API 37.1. The Android SDK platform is a preview channel dependency; re-evaluate it before any release and prefer the latest stable compile SDK that satisfies the pinned Compose toolchain. The repository does not yet claim a verified Gradle Wrapper or a physical-device build.
 
