@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -15,20 +17,36 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
+
+/** Shared backdrop source for Avenlo's foreground glass materials. */
+val LocalAvenloHazeState = staticCompositionLocalOf<HazeState?> { null }
 
 /**
- * Avenlo's layered surface primitive.
+ * Avenlo's reusable glass material.
  *
- * Compose's standard blur modifier blurs the composable's own content, not the
- * pixels behind it. This component uses translucent material, specular edge
- * lighting and depth instead of claiming a false backdrop blur.
+ * Haze supplies source-backed blur, refraction and lighting. A translucent
+ * gradient remains as a graceful fallback when no source is provided.
  */
 @Composable
 fun GlassSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val shape = RoundedCornerShape(26.dp)
-    Box(
-        modifier
-            .shadow(24.dp, shape, clip = false, ambientColor = Color(0x55000000), spotColor = Color(0x66000000))
+    val hazeState = LocalAvenloHazeState.current
+    val style = remember {
+        GlassStyle.regular.then {
+            tint(Color.White.copy(alpha = 0.12f))
+            shape(shape)
+            specularIntensity(0.58f)
+            ambientResponse(0.22f)
+        }
+    }
+    val material = if (hazeState != null) {
+        Modifier.hazeGlass(input = HazeInput.Sources(hazeState), style = style)
+    } else {
+        Modifier
             .clip(shape)
             .background(
                 Brush.linearGradient(
@@ -47,6 +65,10 @@ fun GlassSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.()
                 ),
                 shape
             )
+    }
+    Box(
+        modifier.shadow(24.dp, shape, clip = false)
+            .then(material)
     ) {
         Box(
             Modifier.align(Alignment.TopCenter).fillMaxWidth().height(1.dp)
