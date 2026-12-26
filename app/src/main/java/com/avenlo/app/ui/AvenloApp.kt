@@ -93,7 +93,6 @@ fun AvenloApp(viewModel: TasksViewModel) {
         }
     }
     }
-    }
 }
 
 @Composable
