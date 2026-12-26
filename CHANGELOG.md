@@ -24,5 +24,7 @@ Notable project changes are recorded here. This project is pre-release; entries 
 ### Verification
 - Android CI run 15 passed unit tests, debug APK assembly, Android lint and APK artifact upload for commit f0430db.
 - Android CI run 17 passed unit tests, debug APK assembly, Android lint and APK artifact upload after the Haze navigation and glass-surface motion refinements.
+- Android CI run 25 passed unit tests, debug APK assembly, Android lint and APK artifact upload for the focused Today-only native workflow.
 - GitHub Pages deployment run 9 succeeded for the interactive browser companion and PWA assets.
+- Preview CI run 1 passed inline JavaScript syntax, service-worker syntax and PWA manifest checks.
 - Physical-device verification remains outstanding.
