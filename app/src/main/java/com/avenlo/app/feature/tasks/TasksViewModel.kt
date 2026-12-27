@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -28,13 +31,15 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
     @OptIn(ExperimentalCoroutinesApi::class)
     val tasks = refreshRequests
         .flatMapLatest {
-            repository.observeTasks(today)
-                .onStart { _loadError.value = null }
-                .catch { error ->
-                    if (error is CancellationException) throw error
-                    _loadError.value = "Your tasks couldn't be loaded."
-                    emit(emptyList())
-                }
+            flow {
+                _loadError.value = null
+                emit(null)
+                emitAll(repository.observeTasks(today).map { it as List<Task>? })
+            }.catch { error ->
+                if (error is CancellationException) throw error
+                _loadError.value = "Your tasks couldn't be loaded."
+                emit(emptyList())
+            }
         }
         .stateIn(
             viewModelScope,
