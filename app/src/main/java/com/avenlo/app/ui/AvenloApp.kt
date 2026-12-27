@@ -265,10 +265,27 @@ private fun TodayScreen(
             }
         }
 
-        if (tasks == null) {
+        if (tasks == null && loadError == null) {
             item {
                 Box(Modifier.fillMaxWidth().padding(vertical = 44.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Violet, strokeWidth = 2.dp)
+                }
+            }
+        } else if (loadError != null) {
+            item {
+                GlassSurface(Modifier.fillMaxWidth(), material = GlassMaterial.Primary) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = Muted, modifier = Modifier.size(28.dp))
+                        Spacer(Modifier.height(12.dp))
+                        Text("Couldn’t load your tasks", color = Mist, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(6.dp))
+                        Text(loadError, color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.height(12.dp))
+                        TextButton(onClick = onRetry) { Text("Try again", color = Violet) }
+                    }
                 }
             }
         } else if (taskList.isEmpty()) {
@@ -293,6 +310,11 @@ private fun TodayScreen(
                         Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val checkColor by animateColorAsState(
+                            targetValue = if (task.isCompleted) Violet else Color(0x668D99AC),
+                            animationSpec = tween(durationMillis = 180),
+                            label = "task-completion-color"
+                        )
                         IconButton(onClick = { onToggle(task) }, modifier = Modifier.size(48.dp)) {
                             Box(
                                 Modifier.size(23.dp).clip(CircleShape)
@@ -378,7 +400,8 @@ private fun TaskEditorSheet(
         }
     ) {
         GlassSurface(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            material = GlassMaterial.Editor
         ) {
             Column(
                 Modifier.fillMaxWidth()
