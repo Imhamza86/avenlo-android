@@ -1,42 +1,59 @@
-# Interactive browser companion
+# Avenlo Today — browser companion
 
 **Live preview:** https://imhamza86.github.io/avenlo-android/  
-**Role:** Product review surface for the Avenlo interaction and visual direction  
-**Current version:** 0.3
+**Role:** Mobile-first, interactive companion for reviewing the native Android Today experience  
+**Native reference:** PR #11, `feature/today-task-composer`  
+**Hosting:** GitHub Pages (repository-root static site)
 
-## Open it like an app
+## Experience
 
-On Android, open the live preview in Chrome. If Chrome offers **Install preview**, use it; otherwise open the browser menu and choose **Add to Home screen**. The installed companion opens in a standalone window and caches the app shell for later visits. It remains a browser prototype, not a native APK. The current icon is a temporary abstract glass placeholder, not the final Avenlo identity.
+The preview opens directly into the Today workflow. It is intentionally not a marketing site or a dashboard. The current browser surface mirrors the native Today hierarchy:
 
-## What you can do
+- Localized current date and the Today heading.
+- Daily completion summary and progress indicator.
+- Quiet task rows with complete/reopen and edit actions.
+- Empty, loading and storage-error states.
+- A focused bottom-sheet task editor with title validation, a 120-character count, optional context, saving feedback and success/error messaging.
+- A floating add-task action and keyboard-aware sheet sizing.
 
-- Add a task with title, detail, category and date.
-- Edit an existing task.
+Planner, Insights, Library, date navigation, task deletion and unrelated exploratory controls are intentionally not exposed here. They are not part of the verified native Today milestone.
+
+## Use it on a phone
+
+Open the live preview in Android Chrome. The page uses the available viewport as an application surface, respects safe-area insets, and supports touch and keyboard interaction. The PWA manifest allows the browser's **Add to Home screen** flow where supported. Browser chrome remains under browser control.
+
+On larger screens the app remains a constrained, centered mobile-width experience rather than expanding into a desktop dashboard.
+
+## Interactions
+
+- Add a task with a required title and optional detail.
+- Edit a task without changing its completion state.
 - Complete or reopen a task.
-- Delete a task.
-- Search and filter today's tasks.
-- Switch between Today, Planner, Insights and Library views.
-- Review a seven-day planning strip and select a date.
-- Review basic completion summaries.
-- Reset the browser workspace to its example data.
+- See progress and remaining-task counts update immediately.
+- Reset the browser preview data using the small reset action beneath the Today content.
+
+Task titles are normalized like the native validator: leading/trailing whitespace is removed, repeated whitespace is collapsed, blank titles are rejected, and the maximum is 120 characters.
 
 ## Persistence and privacy
 
-The browser companion uses localStorage in the current browser profile. Its static app shell is cached by a service worker after the first successful visit; external font downloads may still require connectivity. Data stays in that browser and is not synchronized with the native Android app, GitHub, or a remote service. Clearing site data or using a different browser/device will produce a separate workspace.
+Browser tasks are stored under a preview-specific localStorage key in the current browser profile. They are independent of the Android Room database and are never synchronized with the Android application, GitHub or a remote service. If browser storage is unavailable, the preview explains that changes are session-only. Resetting preview data does not affect native Android data.
 
-The first launch seeds clearly illustrative example tasks so the interface is immediately inspectable. Use **Reset demo** to restore those examples.
+The initial browser workspace is empty, matching a fresh native installation. The preview does not seed illustrative tasks or claim that sample content is real user data.
+
+## Visual relationship to Android
+
+The native app remains authoritative. This companion follows the Android Today composition and Avenlo's current tokens: dark canvas, Mist text, Muted secondary text, Violet primary accent and Aqua secondary accent. Primary progress surfaces, clearer task rows and the focused editor use distinct material treatments.
+
+Android uses Jetpack Compose and Haze source-backed glass. The browser uses CSS backdrop filters and layered translucent surfaces. Their exact blur, refraction, light response, font rasterization and motion cannot be pixel-identical across rendering engines.
 
 ## What this preview does not prove
 
-- It is not an APK and does not run Kotlin or Jetpack Compose.
-- It does not use the Android Room database.
-- It does not prove Android lifecycle, accessibility, performance, notifications or offline database behaviour.
-- It does not establish that a future native screen is complete simply because a browser screen exists.
-
-The native app and browser companion are developed in parallel against the same product intent. The browser's Planner, Insights and Library views are exploratory review surfaces; the current native implementation is focused on the Today task workflow. Differences must be documented and resolved as native milestones are implemented.
+- It is not an APK and does not run Kotlin, Compose or Room.
+- It does not synchronize with native tasks.
+- It does not prove Android lifecycle, database durability, TalkBack behaviour, GPU cost or physical-device performance.
+- Browser-local storage can be cleared by the user or browser.
+- The PWA shell can be cached, but a browser's first visit still requires a network connection.
 
 ## Deployment
 
-The GitHub Actions workflow at .github/workflows/deploy-pages.yml publishes the repository-root static site to GitHub Pages. It runs on relevant pushes to main and can be manually dispatched from Actions.
-
-GitHub Pages source must be set to **GitHub Actions** in repository settings.
+GitHub Actions workflow `.github/workflows/deploy-pages.yml` publishes the repository root to GitHub Pages after relevant changes reach `main`. Preview CI validates the HTML contract, inline JavaScript syntax, service-worker syntax and PWA manifest.
