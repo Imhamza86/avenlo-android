@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -170,6 +171,11 @@ private fun TodayScreen(
     val taskList = tasks.orEmpty()
     val completed = taskList.count { it.isCompleted }
     val progress = if (taskList.isEmpty()) 0f else completed.toFloat() / taskList.size
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = 280),
+        label = "daily-progress"
+    )
     val locale = LocalLocale.current.platformLocale
     val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
 
@@ -226,7 +232,7 @@ private fun TodayScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "${(progress * 100).toInt()}%",
+                                "${(animatedProgress * 100).toInt()}%",
                                 color = Violet,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
@@ -237,10 +243,10 @@ private fun TodayScreen(
                     Box(
                         Modifier.fillMaxWidth().height(5.dp).clip(CircleShape)
                             .background(Color(0x25FFFFFF))
-                            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }
+                            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(animatedProgress, 0f..1f) }
                     ) {
                         Box(
-                            Modifier.fillMaxWidth(progress).height(5.dp).clip(CircleShape)
+                            Modifier.fillMaxWidth(animatedProgress).height(5.dp).clip(CircleShape)
                                 .background(Brush.horizontalGradient(listOf(Violet, Aqua)))
                         )
                     }
@@ -315,7 +321,12 @@ private fun TodayScreen(
                             animationSpec = tween(durationMillis = 180),
                             label = "task-completion-color"
                         )
-                        IconButton(onClick = { onToggle(task) }, modifier = Modifier.size(48.dp)) {
+                        IconButton(
+                            onClick = { onToggle(task) },
+                            modifier = Modifier.size(48.dp).semantics {
+                                contentDescription = listOf(if (task.isCompleted) "Mark incomplete" else "Mark complete")
+                            }
+                        ) {
                             Box(
                                 Modifier.size(23.dp).clip(CircleShape)
                                     .background(if (task.isCompleted) checkColor else Color.Transparent)
