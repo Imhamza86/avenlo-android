@@ -7,22 +7,45 @@ import com.avenlo.app.data.TaskRepository
 import com.avenlo.app.domain.Task
 import com.avenlo.app.domain.TaskTitleValidator
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
     private val today = LocalDate.now()
+    private val refreshRequests = MutableStateFlow(0)
+    private val _loadError = MutableStateFlow<String?>(null)
+    val loadError = _loadError.asStateFlow()
 
-    val tasks = repository.observeTasks(today)
-        .map { it as List<Task>? }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val tasks = refreshRequests
+        .flatMapLatest {
+            repository.observeTasks(today)
+                .onStart { _loadError.value = null }
+                .catch { error ->
+                    if (error is CancellationException) throw error
+                    _loadError.value = "Your tasks couldn't be loaded."
+                    emit(emptyList())
+                }
+        }
         .stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
-        emptyList()
-    )
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            null
+        )
+
+    fun retryLoading() {
+        _loadError.value = null
+        refreshRequests.update { it + 1 }
+    }
 
     fun addTask(
         title: String,
