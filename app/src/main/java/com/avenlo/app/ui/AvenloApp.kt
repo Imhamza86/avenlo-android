@@ -518,7 +518,7 @@ private fun TaskEditorSheet(
                     } else {
                         Text(if (task == null) "Add to today" else "Save changes", fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Outlined.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
                     }
                 }
             }
