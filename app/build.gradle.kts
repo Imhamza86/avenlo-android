@@ -41,4 +41,5 @@ dependencies {
     implementation(libs.coroutines.android)
     debugImplementation(libs.compose.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
 }
