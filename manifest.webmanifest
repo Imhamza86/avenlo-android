@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Avenlo — Interactive Workspace",
+  "name": "Avenlo — Today",
   "short_name": "Avenlo",
-  "description": "A quiet, glass-layered workspace for daily focus.",
+  "description": "A quiet, tactile space for daily focus.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
