@@ -23,6 +23,12 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.avenlo.app.domain.Task
@@ -221,6 +227,7 @@ private fun TodayScreen(
                     Box(
                         Modifier.fillMaxWidth().height(5.dp).clip(CircleShape)
                             .background(Color(0x25FFFFFF))
+                            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }
                     ) {
                         Box(
                             Modifier.fillMaxWidth(progress).height(5.dp).clip(CircleShape)
@@ -296,6 +303,7 @@ private fun TodayScreen(
                             Text(
                                 task.title,
                                 color = if (task.isCompleted) Muted else Mist,
+                                textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 2,
@@ -363,7 +371,10 @@ private fun TaskEditorSheet(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp)
         ) {
             Column(
-                Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 28.dp),
+                Modifier.fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
