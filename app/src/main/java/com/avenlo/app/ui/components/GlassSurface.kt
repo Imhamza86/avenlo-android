@@ -63,10 +63,18 @@ fun GlassSurface(
         GlassMaterial.Secondary -> 10.dp
         GlassMaterial.Editor -> 30.dp
     }
+    val baseStyle = if (material == GlassMaterial.Secondary) GlassStyle.clear else GlassStyle.regular
     val style = remember(material, shape) {
-        GlassStyle.regular.then {
+        baseStyle.then {
             tint(tintColor)
             shape(shape)
+            lightPosition(
+                when (material) {
+                    GlassMaterial.Primary -> Alignment.CenterStart
+                    GlassMaterial.Secondary -> Alignment.TopCenter
+                    GlassMaterial.Editor -> Alignment.TopStart
+                }
+            )
             specularIntensity(
                 when (material) {
                     GlassMaterial.Primary -> 0.58f
