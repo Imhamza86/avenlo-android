@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -41,7 +42,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun AvenloApp(viewModel: TasksViewModel) {
-    val tasks by viewModel.tasks.collectAsState()
+    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<Task?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     val hazeState = rememberHazeState()
@@ -99,7 +100,13 @@ fun AvenloApp(viewModel: TasksViewModel) {
             ) { padding ->
                 TodayScreen(
                     tasks = tasks,
-                    onToggle = viewModel::toggleTask,
+                    onToggle = { task ->
+                        viewModel.toggleTask(task) { result ->
+                            result.onFailure {
+                                scope.launch { snackbarHostState.showSnackbar("Couldn't update that task. Please try again.") }
+                            }
+                        }
+                    },
                     onEdit = { editing = it; showEditor = true },
                     modifier = Modifier.padding(padding)
                 )
@@ -140,13 +147,14 @@ fun AvenloApp(viewModel: TasksViewModel) {
 
 @Composable
 private fun TodayScreen(
-    tasks: List<Task>,
+    tasks: List<Task>?,
     onToggle: (Task) -> Unit,
     onEdit: (Task) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val completed = tasks.count { it.isCompleted }
-    val progress = if (tasks.isEmpty()) 0f else completed.toFloat() / tasks.size
+    val taskList = tasks.orEmpty()
+    val completed = taskList.count { it.isCompleted }
+    val progress = if (taskList.isEmpty()) 0f else completed.toFloat() / taskList.size
     val locale = LocalLocale.current.platformLocale
     val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
 
@@ -188,8 +196,11 @@ private fun TodayScreen(
                             )
                             Spacer(Modifier.height(5.dp))
                             Text(
-                                if (tasks.isEmpty()) "Start with one meaningful task."
-                                else "$completed of ${tasks.size} tasks completed",
+                                when {
+                                    tasks == null -> "Loading your day…"
+                                    taskList.isEmpty() -> "Start with one meaningful task."
+                                    else -> "$completed of ${taskList.size} tasks completed"
+                                },
                                 color = Muted,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -230,14 +241,20 @@ private fun TodayScreen(
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    "${tasks.count { !it.isCompleted }} remaining",
+                    if (tasks == null) " " else "${taskList.count { !it.isCompleted }} remaining",
                     color = Muted,
                     style = MaterialTheme.typography.labelMedium
                 )
             }
         }
 
-        if (tasks.isEmpty()) {
+        if (tasks == null) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(vertical = 44.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Violet, strokeWidth = 2.dp)
+                }
+            }
+        } else if (taskList.isEmpty()) {
             item {
                 GlassSurface(Modifier.fillMaxWidth()) {
                     Column(
@@ -253,7 +270,7 @@ private fun TodayScreen(
                 }
             }
         } else {
-            items(tasks, key = { it.id }) { task ->
+            items(taskList, key = { it.id }) { task ->
                 GlassSurface(Modifier.fillMaxWidth()) {
                     Row(
                         Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
@@ -271,7 +288,7 @@ private fun TodayScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (task.isCompleted) {
-                                    Icon(Icons.Outlined.Check, contentDescription = "Mark incomplete", tint = Ink)
+                                    Icon(Icons.Outlined.Check, contentDescription = if (task.isCompleted) "Mark incomplete" else "Mark complete", tint = Ink)
                                 }
                             }
                         }
@@ -446,7 +463,7 @@ private fun TaskEditorSheet(
                     } else {
                         Text(if (task == null) "Add to today" else "Save changes", fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Outlined.ArrowUpRight, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
                     }
                 }
             }
