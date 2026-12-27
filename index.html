@@ -353,6 +353,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     ui.saveButton.disabled=false;
     ui.overlay.classList.add("open");
     ui.overlay.setAttribute("aria-hidden","false");
+    $("app").inert=true;$("addTaskButton").inert=true;
     document.body.style.overflow="hidden";
     window.requestAnimationFrame(()=>ui.sheet.scrollTop=0);
   }
@@ -360,6 +361,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     if(saving)return;
     ui.overlay.classList.remove("open");
     ui.overlay.setAttribute("aria-hidden","true");
+    $("app").inert=false;$("addTaskButton").inert=false;
     document.body.style.overflow="";
     editingId=null;
     if(previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus();
@@ -440,6 +442,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     window.visualViewport.addEventListener("scroll",syncVisualViewport);
     syncVisualViewport();
   }
+  if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
   updateDate();hydrate();
 })();
 </script>
