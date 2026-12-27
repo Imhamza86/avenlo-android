@@ -324,7 +324,7 @@ private fun TodayScreen(
                         IconButton(
                             onClick = { onToggle(task) },
                             modifier = Modifier.size(48.dp).semantics {
-                                contentDescription = listOf(if (task.isCompleted) "Mark incomplete" else "Mark complete")
+                                contentDescription = if (task.isCompleted) "Mark incomplete" else "Mark complete"
                             }
                         ) {
                             Box(
