@@ -29,8 +29,8 @@ button{color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 .app-shell{position:relative;width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding: max(27px,env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));isolation:isolate}
 .ambient{position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(64px);will-change:auto}
-.ambient-one{width:220px;height:220px;right:max(calc((100vw - 480px)/2 - 78px),-78px);top:-80px;background:rgba(94,76,165,.22)}
-.ambient-two{width:180px;height:180px;left:max(calc((100vw - 480px)/2 - 95px),-95px);bottom:-65px;background:rgba(70,175,165,.12)}
+.ambient-one{width:290px;height:290px;right:max(calc((100vw - 480px)/2 - 78px),-78px);top:-80px;background:rgba(94,76,165,.22)}
+.ambient-two{width:220px;height:220px;left:max(calc((100vw - 480px)/2 - 95px),-95px);bottom:-65px;background:rgba(70,175,165,.12)}
 .today-scroll{flex:1;min-height:0;padding-bottom:112px}
 .day-header{display:flex;align-items:flex-start;gap:16px;margin:0 0 26px}
 .header-copy{flex:1;min-width:0}
@@ -261,7 +261,10 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
   function dateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-")}
   function updateDate(){
     const now=new Date();currentDay=dateKey(now);
-    ui.date.textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long"}).format(now);
+    const weekday=new Intl.DateTimeFormat(undefined,{weekday:"long"}).format(now);
+    const day=new Intl.DateTimeFormat(undefined,{day:"numeric"}).format(now);
+    const month=new Intl.DateTimeFormat(undefined,{month:"long"}).format(now);
+    ui.date.textContent=weekday+", "+day+" "+month;
     ui.date.dateTime=currentDay;
   }
   function readTasks(){
