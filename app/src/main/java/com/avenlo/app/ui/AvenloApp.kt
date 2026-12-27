@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,13 +30,14 @@ import com.avenlo.app.feature.tasks.TasksViewModel
 import com.avenlo.app.ui.components.GlassSurface
 import com.avenlo.app.ui.components.LocalAvenloHazeState
 import com.avenlo.app.ui.theme.*
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 
 @Composable
 fun AvenloApp(viewModel: TasksViewModel) {
@@ -42,6 +45,9 @@ fun AvenloApp(viewModel: TasksViewModel) {
     var editing by remember { mutableStateOf<Task?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     val hazeState = rememberHazeState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
     val fabGlassStyle = remember {
         GlassStyle.regular.then {
             tint(Violet.copy(alpha = 0.18f))
@@ -51,65 +57,116 @@ fun AvenloApp(viewModel: TasksViewModel) {
     }
 
     CompositionLocalProvider(LocalAvenloHazeState provides hazeState) {
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().hazeSource(hazeState).background(Brush.linearGradient(listOf(Color(0xFF090D15), Color(0xFF141A28), Color(0xFF0B1119))))) {
-        Box(Modifier.size(290.dp).align(Alignment.TopEnd).offset(x = 100.dp, y = (-65).dp)
-            .blur(100.dp).background(Color(0x665E4CA5), CircleShape))
-        Box(Modifier.size(220.dp).align(Alignment.BottomStart).offset(x = (-80).dp, y = 80.dp)
-            .blur(90.dp).background(Color(0x3346AFA5), CircleShape))
-        }
-        Scaffold(
-            containerColor = Color.Transparent,
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = { editing = null; showEditor = true },
-                    modifier = Modifier.hazeGlass(
-                        input = HazeInput.Sources(hazeState),
-                        style = fabGlassStyle
-                    ),
-                    containerColor = Color.Transparent,
-                    contentColor = Violet,
-                    shape = RoundedCornerShape(20.dp)
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Add task")
-                }
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .hazeSource(hazeState)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFF090D15), Color(0xFF141A28), Color(0xFF0B1119))
+                        )
+                    )
+            ) {
+                Box(
+                    Modifier.size(290.dp).align(Alignment.TopEnd)
+                        .offset(x = 100.dp, y = (-65).dp)
+                        .blur(100.dp).background(Color(0x665E4CA5), CircleShape)
+                )
+                Box(
+                    Modifier.size(220.dp).align(Alignment.BottomStart)
+                        .offset(x = (-80).dp, y = 80.dp)
+                        .blur(90.dp).background(Color(0x3346AFA5), CircleShape)
+                )
             }
-        ) { padding ->
-            TodayScreen(
-                tasks = tasks,
-                onToggle = viewModel::toggleTask,
-                onEdit = { editing = it; showEditor = true },
-                modifier = Modifier.padding(padding)
+
+            Scaffold(
+                containerColor = Color.Transparent,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                floatingActionButton = {
+                    FloatingActionButton(
+                        onClick = { editing = null; showEditor = true },
+                        modifier = Modifier.hazeGlass(
+                            input = HazeInput.Sources(hazeState),
+                            style = fabGlassStyle
+                        ),
+                        containerColor = Color.Transparent,
+                        contentColor = Violet,
+                        shape = RoundedCornerShape(20.dp)
+                    ) {
+                        Icon(Icons.Outlined.Add, contentDescription = "Add task")
+                    }
+                }
+            ) { padding ->
+                TodayScreen(
+                    tasks = tasks,
+                    onToggle = viewModel::toggleTask,
+                    onEdit = { editing = it; showEditor = true },
+                    modifier = Modifier.padding(padding)
+                )
+            }
+        }
+
+        if (showEditor) {
+            TaskEditorSheet(
+                task = editing,
+                onDismiss = { showEditor = false; editing = null },
+                onSave = { title, detail, finish ->
+                    val taskToEdit = editing
+                    val onResult: (Result<Unit>) -> Unit = { result ->
+                        result.fold(
+                            onSuccess = {
+                                finish(null)
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        if (taskToEdit == null) "Task added to today" else "Task updated"
+                                    )
+                                }
+                            },
+                            onFailure = {
+                                finish("We couldn't save that just now. Please try again.")
+                            }
+                        )
+                    }
+                    if (taskToEdit == null) {
+                        viewModel.addTask(title, detail, onResult)
+                    } else {
+                        viewModel.updateTask(taskToEdit, title, detail, onResult)
+                    }
+                }
             )
         }
-    }
-
-    if (showEditor) {
-        TaskEditorDialog(task = editing, onDismiss = { showEditor = false; editing = null }) { title, detail ->
-            if (editing == null) viewModel.addTask(title, detail) { }
-            else viewModel.updateTask(editing!!, title, detail) { }
-            showEditor = false
-            editing = null
-        }
-    }
     }
 }
 
 @Composable
-private fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onEdit: (Task) -> Unit, modifier: Modifier = Modifier) {
+private fun TodayScreen(
+    tasks: List<Task>,
+    onToggle: (Task) -> Unit,
+    onEdit: (Task) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val completed = tasks.count { it.isCompleted }
     val progress = if (tasks.isEmpty()) 0f else completed.toFloat() / tasks.size
     val locale = LocalLocale.current.platformLocale
     val today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", locale))
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(22.dp, 28.dp, 22.dp, 32.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)) {
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(22.dp, 28.dp, 22.dp, 32.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(today.replaceFirstChar { it.uppercase() }, color = Muted, style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(8.dp))
-                    Text("Make room\nfor what matters.", color = Mist, style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.SemiBold, lineHeight = 37.sp)
+                    Text(
+                        "Make room\nfor what matters.",
+                        color = Mist,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 37.sp
+                    )
                 }
                 Box(
                     Modifier.size(12.dp).clip(CircleShape)
@@ -117,42 +174,76 @@ private fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onEdit: (Ta
                 )
             }
         }
+
         item {
             GlassSurface(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("A little progress, every day.", color = Mist, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "A little progress, every day.",
+                                color = Mist,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
                             Spacer(Modifier.height(5.dp))
-                            Text(if (tasks.isEmpty()) "Start with one meaningful task."
-                                else completed.toString() + " of " + tasks.size + " tasks completed",
-                                color = Muted, style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                if (tasks.isEmpty()) "Start with one meaningful task."
+                                else "$completed of ${tasks.size} tasks completed",
+                                color = Muted,
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
-                        Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0x24B8A7FF)), contentAlignment = Alignment.Center) {
-                            Text((progress * 100).toInt().toString() + "%", color = Violet,
-                                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Box(
+                            Modifier.size(48.dp).clip(CircleShape).background(Color(0x24B8A7FF)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "${(progress * 100).toInt()}%",
+                                color = Violet,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                     Spacer(Modifier.height(18.dp))
-                    Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color(0x25FFFFFF))) {
-                        Box(Modifier.fillMaxWidth(progress).height(5.dp).clip(CircleShape)
-                            .background(Brush.horizontalGradient(listOf(Violet, Aqua))))
+                    Box(
+                        Modifier.fillMaxWidth().height(5.dp).clip(CircleShape)
+                            .background(Color(0x25FFFFFF))
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth(progress).height(5.dp).clip(CircleShape)
+                                .background(Brush.horizontalGradient(listOf(Violet, Aqua)))
+                        )
                     }
                 }
             }
         }
+
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Your focus", color = Mist, style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text(tasks.count { !it.isCompleted }.toString() + " remaining",
-                    color = Muted, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    "Your focus",
+                    color = Mist,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "${tasks.count { !it.isCompleted }} remaining",
+                    color = Muted,
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
         }
+
         if (tasks.isEmpty()) {
             item {
                 GlassSurface(Modifier.fillMaxWidth()) {
-                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = Violet, modifier = Modifier.size(32.dp))
                         Spacer(Modifier.height(14.dp))
                         Text("A clear page.", color = Mist, style = MaterialTheme.typography.titleMedium)
@@ -164,24 +255,44 @@ private fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onEdit: (Ta
         } else {
             items(tasks, key = { it.id }) { task ->
                 GlassSurface(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         IconButton(onClick = { onToggle(task) }, modifier = Modifier.size(48.dp)) {
-                            Box(Modifier.size(23.dp).clip(CircleShape)
-                                .background(if (task.isCompleted) Violet else Color.Transparent)
-                                .border(1.dp, if (task.isCompleted) Violet else Color(0x668D99AC), CircleShape),
-                                contentAlignment = Alignment.Center) {
-                                if (task.isCompleted) Icon(Icons.Outlined.Check, contentDescription = "Mark incomplete", tint = Ink)
+                            Box(
+                                Modifier.size(23.dp).clip(CircleShape)
+                                    .background(if (task.isCompleted) Violet else Color.Transparent)
+                                    .border(
+                                        1.dp,
+                                        if (task.isCompleted) Violet else Color(0x668D99AC),
+                                        CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (task.isCompleted) {
+                                    Icon(Icons.Outlined.Check, contentDescription = "Mark incomplete", tint = Ink)
+                                }
                             }
                         }
                         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                            Text(task.title, color = if (task.isCompleted) Muted else Mist,
-                                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
-                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                task.title,
+                                color = if (task.isCompleted) Muted else Mist,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
                             task.detail?.takeIf(String::isNotBlank)?.let {
                                 Spacer(Modifier.height(3.dp))
-                                Text(it, color = Muted, style = MaterialTheme.typography.bodySmall,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    it,
+                                    color = Muted,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                         IconButton(onClick = { onEdit(task) }) {
@@ -191,32 +302,174 @@ private fun TodayScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onEdit: (Ta
                 }
             }
         }
-        item { Text("Avenlo is a space to focus, not a race to finish.", color = Color(0xFF778294), style = MaterialTheme.typography.bodySmall) }
+
+        item {
+            Text(
+                "Avenlo is a space to focus, not a race to finish.",
+                color = Color(0xFF778294),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TaskEditorSheet(
+    task: Task?,
+    onDismiss: () -> Unit,
+    onSave: (String, String, ((String?) -> Unit)) -> Unit
+) {
+    var title by remember(task?.id) { mutableStateOf(task?.title.orEmpty()) }
+    var detail by remember(task?.id) { mutableStateOf(task?.detail.orEmpty()) }
+    var titleError by remember(task?.id) { mutableStateOf<String?>(null) }
+    var saveError by remember(task?.id) { mutableStateOf<String?>(null) }
+    var isSaving by remember(task?.id) { mutableStateOf(false) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = Color.Transparent,
+        contentColor = Mist,
+        tonalElevation = 0.dp,
+        scrimColor = Color(0xB8080C14),
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        dragHandle = {
+            Box(
+                Modifier.padding(top = 12.dp, bottom = 2.dp)
+                    .size(width = 38.dp, height = 4.dp)
+                    .clip(CircleShape)
+                    .background(Color(0x668E99AA))
+            )
+        }
+    ) {
+        GlassSurface(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (task == null) "MAKE IT COUNT" else "REFINE YOUR PLAN",
+                            color = Aqua,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.5.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            if (task == null) "Add a task" else "Edit task",
+                            color = Mist,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    IconButton(onClick = onDismiss, enabled = !isSaving) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Close task editor", tint = Muted)
+                    }
+                }
+
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = {
+                        title = it
+                        titleError = null
+                        saveError = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Task name") },
+                    placeholder = { Text("What deserves your attention?") },
+                    singleLine = true,
+                    isError = titleError != null,
+                    supportingText = {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(titleError ?: "Keep it clear and actionable.")
+                            Text("${title.length}/${TaskTitleValidator.MAX_LENGTH}")
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    enabled = !isSaving,
+                    colors = taskFieldColors()
+                )
+
+                OutlinedTextField(
+                    value = detail,
+                    onValueChange = {
+                        detail = it
+                        saveError = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("A little context (optional)") },
+                    placeholder = { Text("Add a note to help future you.") },
+                    minLines = 3,
+                    maxLines = 4,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
+                    enabled = !isSaving,
+                    colors = taskFieldColors()
+                )
+
+                saveError?.let {
+                    Text(it, color = Color(0xFFFFA6A6), style = MaterialTheme.typography.bodySmall)
+                }
+
+                Button(
+                    onClick = {
+                        titleError = TaskTitleValidator.validate(title)
+                        if (titleError == null && !isSaving) {
+                            isSaving = true
+                            onSave(TaskTitleValidator.normalize(title), detail) { message ->
+                                isSaving = false
+                                saveError = message
+                                if (message == null) onDismiss()
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    enabled = !isSaving,
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Violet,
+                        contentColor = Ink,
+                        disabledContainerColor = Violet.copy(alpha = 0.45f)
+                    )
+                ) {
+                    if (isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(19.dp),
+                            color = Ink,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text("Saving…", fontWeight = FontWeight.SemiBold)
+                    } else {
+                        Text(if (task == null) "Add to today" else "Save changes", fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(8.dp))
+                        Icon(Icons.Outlined.ArrowUpRight, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun TaskEditorDialog(task: Task?, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
-    var title by remember(task?.id) { mutableStateOf(task?.title.orEmpty()) }
-    var detail by remember(task?.id) { mutableStateOf(task?.detail.orEmpty()) }
-    var error by remember { mutableStateOf<String?>(null) }
-    AlertDialog(onDismissRequest = onDismiss,
-        title = { Text(if (task == null) "Add to today" else "Edit task") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it; error = null },
-                    label = { Text("What needs your attention?") }, singleLine = true, isError = error != null,
-                    supportingText = { error?.let { Text(it) } }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = detail, onValueChange = { detail = it },
-                    label = { Text("A little detail (optional)") }, minLines = 2, maxLines = 3, modifier = Modifier.fillMaxWidth())
-            }
-        },
-        confirmButton = {
-            Button(onClick = {
-                error = TaskTitleValidator.validate(title)
-                if (error == null) onSave(TaskTitleValidator.normalize(title), detail)
-            }) { Text("Save task") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
-}
+private fun taskFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Mist,
+    unfocusedTextColor = Mist,
+    focusedBorderColor = Violet,
+    unfocusedBorderColor = Color(0x556F7A8E),
+    focusedLabelColor = Violet,
+    unfocusedLabelColor = Muted,
+    cursorColor = Violet,
+    focusedContainerColor = Color(0x18FFFFFF),
+    unfocusedContainerColor = Color(0x0FFFFFFF),
+    focusedPlaceholderColor = Muted.copy(alpha = 0.75f),
+    unfocusedPlaceholderColor = Muted.copy(alpha = 0.65f),
+    focusedSupportingTextColor = Muted,
+    unfocusedSupportingTextColor = Muted,
+    errorBorderColor = Color(0xFFFF8D8D),
+    errorLabelColor = Color(0xFFFFA6A6),
+    errorSupportingTextColor = Color(0xFFFFA6A6)
+)
