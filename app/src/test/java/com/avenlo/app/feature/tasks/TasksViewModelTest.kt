@@ -5,7 +5,10 @@ import com.avenlo.app.domain.Task
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -13,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -85,6 +89,28 @@ class TasksViewModelTest {
         }
 
     @Test
+    fun observeTasks_reportsLoadFailureAndCanRetry() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val repository = FakeTaskRepository().apply { failObservation = true }
+            val viewModel = TasksViewModel(repository)
+            assertNull(viewModel.tasks.value)
+
+            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.tasks.collect()
+            }
+            advanceUntilIdle()
+            assertEquals("Your tasks couldn't be loaded.", viewModel.loadError.value)
+
+            repository.failObservation = false
+            viewModel.retryLoading()
+            advanceUntilIdle()
+
+            assertNull(viewModel.loadError.value)
+            assertEquals(emptyList<Task>(), viewModel.tasks.value)
+            collection.cancel()
+        }
+
+    @Test
     fun toggleTask_reportsRepositoryFailure() =
         runTest(mainDispatcherRule.dispatcher) {
             val repository = FakeTaskRepository().apply { failCompletion = true }
@@ -108,8 +134,10 @@ private class FakeTaskRepository : TaskRepository {
     var addedDate: LocalDate? = null
     var updatedTask: Task? = null
     var failCompletion = false
+    var failObservation = false
 
-    override fun observeTasks(date: LocalDate): Flow<List<Task>> = records
+    override fun observeTasks(date: LocalDate): Flow<List<Task>> =
+        if (failObservation) flow { throw IllegalStateException("Simulated database read failure") } else records
 
     override suspend fun addTask(title: String, detail: String?, date: LocalDate) {
         addCalls++
