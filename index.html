@@ -199,7 +199,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
       </div>
       <div class="field-wrap">
         <label for="taskDetail">A little context (optional)</label>
-        <textarea class="field" id="taskDetail" name="detail" rows="3" maxlength="500" placeholder="Add a note to help future you." enterkeyhint="done"></textarea>
+        <textarea class="field" id="taskDetail" name="detail" rows="3" placeholder="Add a note to help future you." enterkeyhint="done"></textarea>
       </div>
       <p class="save-error" id="saveError" role="alert" hidden></p>
       <button class="save-button" id="saveTaskButton" type="submit">
@@ -228,6 +228,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     toast:$("toast"),reset:$("resetButton")
   };
   let tasks=[];
+  let currentDay="";
   let hydrated=false;
   let loadError=null;
   let sessionOnly=false;
@@ -245,7 +246,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     const paths={
       check:'<path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
       edit:'<path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
-      empty:'<path d="M20 7.5 12 12 4 7.5M12 12v9m8-13.5v9L12 21l-8-4.5v-9L12 3l8 4.5Z" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>',
+      empty:'<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="m8 12 2.6 2.6L16.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
       error:'<path d="M12 8v5m0 4h.01M10.3 3.8 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.8a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
     };
     return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">'+(paths[name]||"")+'</svg>';
@@ -257,8 +258,9 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     window.clearTimeout(toastTimer);
     toastTimer=window.setTimeout(()=>ui.toast.classList.remove("show"),2600);
   }
+  function dateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-")}
   function updateDate(){
-    const now=new Date();
+    const now=new Date();currentDay=dateKey(now);
     ui.date.textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long"}).format(now);
     ui.date.dateTime=now.toISOString().slice(0,10);
   }
@@ -271,7 +273,8 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
       id:String(item.id||makeId()),title:normalizeTitle(item.title),
       detail:typeof item.detail==="string"?item.detail.trim():"",
       completed:Boolean(item.completed),createdAt:Number(item.createdAt)||Date.now(),
-      updatedAt:Number(item.updatedAt)||Date.now()
+      updatedAt:Number(item.updatedAt)||Date.now(),
+      plannedDate:typeof item.plannedDate==="string"?item.plannedDate:dateKey(new Date(Number(item.createdAt)||Date.now()))
     })).filter(item=>item.title.length>0&&item.title.length<=MAX_TITLE_LENGTH);
   }
   function makeId(){
@@ -298,7 +301,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     return !sessionOnly;
   }
   function render(){
-    const ordered=sortTasks(tasks);
+    const ordered=sortTasks(tasks.filter(task=>task.plannedDate===currentDay));
     const completed=ordered.filter(task=>task.completed).length;
     const remaining=ordered.length-completed;
     const progress=ordered.length?Math.round(completed/ordered.length*100):0;
@@ -338,7 +341,8 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     previousFocus=document.activeElement;
     ui.editorKicker.textContent=task?"REFINE YOUR PLAN":"MAKE IT COUNT";
     ui.editorTitle.textContent=task?"Edit task":"Add a task";
-    ui.saveLabel.textContent=task?"Save changes":"Add to today";
+    ui.saveButton.innerHTML='<span id="saveButtonLabel">' +(task?"Save changes":"Add to today")+'</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    ui.saveLabel=$("saveButtonLabel");
     ui.title.value=task?task.title:"";
     ui.detail.value=task?task.detail:"";
     ui.charCount.textContent=ui.title.value.length+"/"+MAX_TITLE_LENGTH;
@@ -389,7 +393,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
       if(editingId){
         next=tasks.map(task=>task.id===editingId?Object.assign({},task,{title,detail,updatedAt:now}):task);
       }else{
-        next=tasks.concat([{id:makeId(),title,detail,completed:false,createdAt:now,updatedAt:now}]);
+        next=tasks.concat([{id:makeId(),title,detail,completed:false,plannedDate:currentDay,createdAt:now,updatedAt:now}]);
       }
       const persisted=persist(next);
       render();saving=false;closeEditor();
