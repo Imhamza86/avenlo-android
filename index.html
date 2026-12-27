@@ -262,7 +262,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
   function updateDate(){
     const now=new Date();currentDay=dateKey(now);
     ui.date.textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long"}).format(now);
-    ui.date.dateTime=now.toISOString().slice(0,10);
+    ui.date.dateTime=currentDay;
   }
   function readTasks(){
     const raw=window.localStorage.getItem(STORAGE_KEY);
@@ -286,7 +286,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     hydrated=false;loadError=null;ui.region.setAttribute("aria-busy","true");render();
     window.setTimeout(()=>{
       try{tasks=readTasks();sessionOnly=false;}
-      catch(error){tasks=[];loadError="Your saved preview tasks couldn't be read. Retry or reset this browser's preview data.";}
+      catch(error){tasks=[];sessionOnly=true;loadError="Your saved preview tasks couldn't be read. Retry or reset this browser's preview data.";}
       hydrated=true;render();
     },0);
   }
@@ -311,7 +311,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     ui.fill.style.width=progress+"%";
     ui.subtitle.textContent=!hydrated?"Loading your day…":loadError?"Your day needs another moment to load.":!ordered.length?"Start with one meaningful task.":completed+" of "+ordered.length+" tasks completed";
     ui.remaining.textContent=!hydrated?"":remaining+" remaining";
-    ui.storage.textContent=sessionOnly?"Saved for this visit only; browser storage is unavailable.":"Preview data stays in this browser.";
+    ui.storage.textContent=sessionOnly?"Browser storage is unavailable; changes may not persist.":"Preview data stays in this browser.";
     ui.region.setAttribute("aria-busy",String(!hydrated));
     if(!hydrated){
       ui.region.innerHTML='<div class="loading-state"><span class="spinner" role="status" aria-label="Loading tasks"></span></div>';
@@ -355,7 +355,7 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
     ui.overlay.setAttribute("aria-hidden","false");
     $("app").inert=true;$("addTaskButton").inert=true;
     document.body.style.overflow="hidden";
-    window.requestAnimationFrame(()=>ui.sheet.scrollTop=0);
+    window.requestAnimationFrame(()=>{ui.sheet.scrollTop=0;ui.close.focus();});
   }
   function closeEditor(){
     if(saving)return;
@@ -397,15 +397,19 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
       }else{
         next=tasks.concat([{id:makeId(),title,detail,completed:false,plannedDate:currentDay,createdAt:now,updatedAt:now}]);
       }
+      const wasEditing=Boolean(editingId);
+      const savedId=editingId;
       const persisted=persist(next);
       render();saving=false;closeEditor();
-      showToast(persisted?(editingId?"Task updated":"Task added to today"):"Saved for this visit only — browser storage is unavailable.");
+      if(wasEditing){const row=Array.from(ui.region.querySelectorAll("[data-task-id]")).find(item=>item.dataset.taskId===savedId);row?.querySelector(".task-edit")?.focus();}
+      showToast(persisted?(wasEditing?"Task updated":"Task added to today"):"Saved for this visit only — browser storage is unavailable.");
     },120);
   }
   function toggleTask(id){
     const task=tasks.find(item=>item.id===id);if(!task)return;
     const next=tasks.map(item=>item.id===id?Object.assign({},item,{completed:!item.completed,updatedAt:Date.now()}):item);
     const persisted=persist(next);render();
+    const row=Array.from(ui.region.querySelectorAll("[data-task-id]")).find(item=>item.dataset.taskId===id);row?.querySelector(".task-toggle")?.focus();
     showToast(persisted?(task.completed?"Moved back to your list.":"Marked complete."):"Updated for this visit only — browser storage is unavailable.");
   }
   function resetPreview(){
@@ -420,6 +424,14 @@ h1{margin:10px 0 0;color:var(--mist);font-size:clamp(30px,8vw,36px);font-weight:
   ui.close.addEventListener("click",closeEditor);
   ui.overlay.addEventListener("click",event=>{if(event.target===ui.overlay)closeEditor();});
   ui.sheet.addEventListener("click",event=>event.stopPropagation());
+  ui.sheet.addEventListener("keydown",event=>{
+    if(event.key!=="Tab")return;
+    const focusable=Array.from(ui.sheet.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+    if(!focusable.length)return;
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  });
   ui.reset.addEventListener("click",resetPreview);
   $("addTaskButton").addEventListener("click",()=>openEditor(null));
   ui.region.addEventListener("click",event=>{
