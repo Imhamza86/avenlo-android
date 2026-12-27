@@ -24,7 +24,7 @@ The product is being developed as a native Android application. A browser compan
 
 ## Explore the current build
 
-- **[Open the interactive browser workspace](https://imhamza86.github.io/avenlo-android/)** — create, edit, complete and remove tasks; switch views; review progress. Browser data is stored locally in that browser.
+- **[Open the interactive Avenlo Today preview](https://imhamza86.github.io/avenlo-android/)** — add, edit, complete and reopen tasks in a mobile-first browser companion. Preview data is stored locally in that browser and is separate from Android Room.
 - **[Inspect the Android source](app/src/main/)** — Kotlin, Compose UI, Room persistence and task workflow.
 - **[Follow Android CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml)** — unit tests, debug APK build and lint.
 - **[Follow Preview CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml)** — browser JavaScript, PWA manifest and service-worker validation.
@@ -41,7 +41,7 @@ The browser companion is a functional prototype, not the Android binary. On Andr
 | Daily tasks | Create, edit, complete and observe tasks |
 | Persistence | Room / SQLite, local-first |
 | Visual material | Avenlo tokens and Haze glass rendering integration |
-| Browser companion | Interactive task workspace with browser-local persistence |
+| Browser companion | Native-aligned Today experience with browser-local persistence |
 | Automated checks | Unit tests, debug APK build and Android lint workflow |
 | Device verification | Not yet recorded |
 | Public release | Not scheduled |
@@ -57,7 +57,7 @@ A green APK build is not a device test. Each milestone is reported separately as
 5. Close and relaunch the Android process.
 6. Confirm the Room record remains correct.
 
-The browser companion makes the interaction model inspectable while the native implementation is developed. It is not used as evidence that Android persistence or platform behaviour works.
+The browser companion makes the native Today interaction model inspectable from a phone. It intentionally exposes only the Today workflow; it is not used as evidence that Android persistence or platform behaviour works.
 
 ## Technology
 
