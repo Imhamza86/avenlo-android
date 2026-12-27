@@ -10,7 +10,7 @@ assert.match(html, /<html lang="en">/i, "document language must be declared");
 assert.match(html, /name="viewport"[^>]*viewport-fit=cover/i, "mobile safe-area viewport must be configured");
 assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/i, "PWA manifest must be linked");
 assert.match(html, /role="dialog" aria-modal="true"/, "task editor must be an accessible modal");
-assert.match(html, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)/, "service worker must be registered");
+assert.ok(html.includes('navigator.serviceWorker.register("./sw.js")'), "service worker must be registered");
 assert.match(html, /\.inert=true/, "background content must be isolated while the editor is open");
 assert.match(html, /aria-valuenow/, "daily progress must expose progress semantics");
 assert.match(html, /id="addTaskButton"/, "add-task action must exist");
