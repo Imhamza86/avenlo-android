@@ -96,7 +96,7 @@ class TasksViewModelTest {
             assertNull(viewModel.tasks.value)
 
             val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.tasks.collect()
+                viewModel.tasks.collect { }
             }
             advanceUntilIdle()
             assertEquals("Your tasks couldn't be loaded.", viewModel.loadError.value)
