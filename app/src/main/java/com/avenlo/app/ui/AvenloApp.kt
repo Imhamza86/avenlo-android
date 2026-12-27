@@ -1,5 +1,8 @@
 package com.avenlo.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -34,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.avenlo.app.domain.Task
 import com.avenlo.app.domain.TaskTitleValidator
 import com.avenlo.app.feature.tasks.TasksViewModel
+import com.avenlo.app.ui.components.GlassMaterial
 import com.avenlo.app.ui.components.GlassSurface
 import com.avenlo.app.ui.components.LocalAvenloHazeState
 import com.avenlo.app.ui.theme.*
@@ -49,6 +53,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AvenloApp(viewModel: TasksViewModel) {
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val loadError by viewModel.loadError.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<Task?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     val hazeState = rememberHazeState()
@@ -77,12 +82,12 @@ fun AvenloApp(viewModel: TasksViewModel) {
                 Box(
                     Modifier.size(290.dp).align(Alignment.TopEnd)
                         .offset(x = 100.dp, y = (-65).dp)
-                        .blur(100.dp).background(Color(0x665E4CA5), CircleShape)
+                        .blur(64.dp).background(Color(0x665E4CA5), CircleShape)
                 )
                 Box(
                     Modifier.size(220.dp).align(Alignment.BottomStart)
                         .offset(x = (-80).dp, y = 80.dp)
-                        .blur(90.dp).background(Color(0x3346AFA5), CircleShape)
+                        .blur(58.dp).background(Color(0x3346AFA5), CircleShape)
                 )
             }
 
@@ -106,6 +111,8 @@ fun AvenloApp(viewModel: TasksViewModel) {
             ) { padding ->
                 TodayScreen(
                     tasks = tasks,
+                    loadError = loadError,
+                    onRetry = viewModel::retryLoading,
                     onToggle = { task ->
                         viewModel.toggleTask(task) { result ->
                             result.onFailure {
@@ -154,6 +161,8 @@ fun AvenloApp(viewModel: TasksViewModel) {
 @Composable
 private fun TodayScreen(
     tasks: List<Task>?,
+    loadError: String?,
+    onRetry: () -> Unit,
     onToggle: (Task) -> Unit,
     onEdit: (Task) -> Unit,
     modifier: Modifier = Modifier
@@ -190,7 +199,7 @@ private fun TodayScreen(
         }
 
         item {
-            GlassSurface(Modifier.fillMaxWidth()) {
+            GlassSurface(Modifier.fillMaxWidth(), material = GlassMaterial.Primary) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -204,6 +213,7 @@ private fun TodayScreen(
                             Text(
                                 when {
                                     tasks == null -> "Loading your day…"
+                                    loadError != null -> "Your day needs another moment to load."
                                     taskList.isEmpty() -> "Start with one meaningful task."
                                     else -> "$completed of ${taskList.size} tasks completed"
                                 },
@@ -263,7 +273,7 @@ private fun TodayScreen(
             }
         } else if (taskList.isEmpty()) {
             item {
-                GlassSurface(Modifier.fillMaxWidth()) {
+                GlassSurface(Modifier.fillMaxWidth(), material = GlassMaterial.Primary) {
                     Column(
                         Modifier.fillMaxWidth().padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -278,7 +288,7 @@ private fun TodayScreen(
             }
         } else {
             items(taskList, key = { it.id }) { task ->
-                GlassSurface(Modifier.fillMaxWidth()) {
+                GlassSurface(Modifier.fillMaxWidth(), material = GlassMaterial.Secondary) {
                     Row(
                         Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -286,10 +296,10 @@ private fun TodayScreen(
                         IconButton(onClick = { onToggle(task) }, modifier = Modifier.size(48.dp)) {
                             Box(
                                 Modifier.size(23.dp).clip(CircleShape)
-                                    .background(if (task.isCompleted) Violet else Color.Transparent)
+                                    .background(if (task.isCompleted) checkColor else Color.Transparent)
                                     .border(
                                         1.dp,
-                                        if (task.isCompleted) Violet else Color(0x668D99AC),
+                                        checkColor,
                                         CircleShape
                                     ),
                                 contentAlignment = Alignment.Center
