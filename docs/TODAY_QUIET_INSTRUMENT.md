@@ -1,41 +1,45 @@
 # Avenlo Today — Quiet Instrument implementation specification
 
-This is the shared implementation contract for the native Today screen and the browser companion.
+This shared implementation contract ties the native Today screen and browser companion to Avenlo's original visual identity while removing the rejected card-dashboard composition.
 
-## Product-level decisions
+## Confirmed product and visual requirements
 
-- Today is the only screen in this milestone.
-- The screen is a continuous content plane, not a dashboard of rounded cards.
-- Tasks are the centre of the screen; glass is used only when it expresses spatial focus.
-- The native Android app is authoritative. Browser storage is separate and local.
+- Quiet, tactile workspace; calm over pressure.
+- Deep mineral charcoal with subtle blue undertones.
+- Restrained violet and aqua ambient light.
+- Real source-backed native glass using Haze, with a separate CSS browser implementation.
+- Material hierarchy rather than a universal transparent-card treatment.
+- Readable task rows, accessible touch targets and brief state-led motion.
+- Today remains the only application scope in this milestone.
 
 ## Layout sequence
 
-1. Date anchor: uppercase weekday and day/month, tracked micro-label.
-2. Display title: “Today”, 46 sp native / 52–58 px browser.
-3. Progress: “N of M complete” and a 2 dp/px line, no card or oversized badge.
-4. “IN FOCUS” label and open count.
-5. Open task rows, each at least 72 dp/px tall, with 48 dp/px completion target and fine separator.
-6. Optional “COMPLETED” group after open tasks.
-7. Empty state in the content plane, not inside a card.
-8. Floating Add task action.
-9. Focused editor sheet.
+1. Date context and one “Today” headline.
+2. Compact progress statement and 2 dp/px progress trace.
+3. “IN FOCUS” label and open count.
+4. Unboxed open-task rows with fine separators.
+5. Optional completed group after open tasks.
+6. Empty/loading/error states in the content plane.
+7. One floating Add task control.
+8. Focused editor sheet.
 
 ## Shared palette
 
-- Canvas #0B1011
-- Raised canvas #111918
-- Mist #E8EBE4
-- Muted #A2ACA7
-- Quiet #71807A
-- Accent #A8C9B8
-- Accent soft #B7A9CE
+- Ink #0A0D14
+- Mist #F1F3FA
+- Muted #A0A9BB
+- Violet #C3B4FF
+- Aqua #9CE6DE
+- Glass Base #171E2B
+- Glass Raised #202A3A
+
+Violet is used as a precise signal, not a dominant screen tint. Aqua supports secondary optical light and completed-state feedback.
 
 ## Material roles
 
-- Content plane: no surface, no blur.
-- Floating action: shallow clear glass, fine rim, low tint.
-- Editor: stronger regular glass, controlled depth, top-edge specular response.
+- Content plane: no card, no blur.
+- Floating action: shallow Clear glass, fine rim, low tint.
+- Editor: stronger Regular glass, controlled depth, top-edge reflection.
 - Fallback: opaque high-contrast dark material.
 
 Task rows are never glass cards.
@@ -43,10 +47,10 @@ Task rows are never glass cards.
 ## Task and editor states
 
 - Open tasks first; completed tasks second.
-- Completion changes check mark, text treatment and progress.
+- Completion changes check mark, text treatment and progress while keeping completed text readable.
 - Empty state: “Your day is open.” plus one clear capture instruction.
 - Error state: plain text and retry.
-- Editor: CAPTURE/REFINE label, title, optional detail, character count, inline validation, save feedback.
+- Editor: CAPTURE/REFINE label, title, optional detail, character count, inline validation and save feedback.
 - Preserve existing title normalization, 120-character validation, Room persistence and task identity.
 
 ## Motion
@@ -59,4 +63,4 @@ Task rows are never glass cards.
 
 ## Verification truth
 
-CI proves build/tests/lint and browser contract only. Real native screenshots, keyboard-visible device behaviour, GPU profiling and physical-device acceptance require an Android emulator or device. Browser screenshots must come from the deployed preview, not generated artwork.
+CI proves build/tests/lint and browser contract only. Real native screenshots, keyboard-visible device behaviour, GPU performance and physical-device acceptance require an Android emulator or device. Browser screenshots must come from the running branch/deployed preview, not generated artwork.
