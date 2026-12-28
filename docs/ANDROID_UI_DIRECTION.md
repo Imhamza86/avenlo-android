@@ -1,90 +1,114 @@
-# Android UI Direction
+# Android UI Direction — Quiet Instrument
 
-**Status:** Active visual system, subject to device review  
-**Platform:** Android phone first  
-**Brand:** Placeholder wordmark only; no final logo approved  
-**Last reviewed:** 2026-12-27
+**Status:** New design direction implemented in the redesign branch; rendering review pending  
+**Platform:** Native Android first  
+**Brand:** Avenlo remains a working name; no final logo or monogram approved  
+**Last reviewed:** 2026-12-28
 
-## 1. Design thesis
+## Design thesis
 
-Avenlo should feel like a quiet, tactile workspace with a sense of depth. It should not look like a generic productivity dashboard, and it should not copy another platform's interface.
+Avenlo Today is a quiet instrument for attention: a continuous, low-noise environment in which the day's tasks remain the visual centre. It should feel tactile and spatial without resembling a project dashboard or a stack of translucent cards.
 
-The glass aesthetic is a core material language, not a decorative filter. Backgrounds, foreground surfaces, navigation, dialogs and interactive controls should form a coherent hierarchy of translucent layers.
+The Liquid Glass reference is about material behaviour—light passing through layered surfaces, a clear sense of depth and responsive edge treatment—not about putting blur behind every component. Avenlo uses its own mineral palette and its own composition.
 
-## 2. Visual world
+## Screen composition
 
-- **Foundation:** deep mineral charcoal with subtle blue undertones.
-- **Light:** restrained violet and aqua ambient light.
-- **Material:** translucent glass with backdrop blur, refraction, edge definition and specular highlights where supported.
-- **Typography:** highly legible sans-serif hierarchy with careful line lengths.
-- **Shape:** generous continuous-feeling corners, but no excessive pill shapes.
-- **Iconography:** one consistent outlined icon family.
-- **Motion:** spring-like, brief and state-driven; never ornamental at the expense of responsiveness.
+1. **Day identity:** a small, tracked date label anchors the screen; “Today” is the single display headline.
+2. **Progress instrument:** a compact completion statement and a 2 dp progress trace. No large percentage badge or separate progress card.
+3. **Focus list:** open tasks appear first in a typographic list with hairline separators. Completed tasks form a quieter second group.
+4. **Capture action:** one floating “Add task” control, treated as a distinct glass object.
+5. **Editor:** a focused lower sheet with stronger source-backed glass, restrained lighting and high-contrast controls.
 
-## 3. Material hierarchy
+The screen remains a single Today destination. No Planner, Insights, Library or other placeholder modules are introduced.
 
-| Material | Use | Treatment |
+## Visual tokens
+
+| Token | Value | Role |
 |---|---|---|
-| Canvas | Main app background | Dark mineral gradient and subtle ambient light |
-| Primary glass | Main focus panels | Regular blur, controlled tint, readable content |
-| Secondary glass | Supporting cards and navigation | Lighter depth, thinner edge and restrained highlight |
-| Clear glass | Compact controls over visual content | Shallower blur, more visible backdrop |
-| Solid fallback | Reduced transparency / unsupported rendering | Opaque, high-contrast surface |
+| Ink | #0B1011 | Mineral graphite canvas |
+| Canvas raised | #111918 | Background depth layer |
+| Mist | #E8EBE4 | Primary text |
+| Muted | #A2ACA7 | Secondary text |
+| Quiet | #71807A | Metadata and supporting text |
+| Accent | #A8C9B8 | Mineral jade action and progress |
+| Accent soft | #B7A9CE | Restrained secondary optical note |
+| Hairline | rgba(232,235,228,0.13) | List separation |
 
-Do not put the same glass treatment on every component. A strong surface hierarchy requires some elements to remain quiet and flat.
+Jade is the primary accent. Violet is no longer the dominant identity colour. Ambient light is directional and low intensity; it must never become a decorative object that competes with tasks.
 
-## 4. Optical rules
+## Typography
 
-The native app uses Haze as its glass rendering engine:
-- source-backed blur and refraction are driven by an explicit Haze source;
-- Regular material is the default for text-heavy surfaces;
-- Clear material is reserved for controls that benefit from visible backdrop detail;
-- rim lighting and edge definition must remain subtle;
-- chromatic aberration is off unless a measured design need justifies it;
-- fallback rendering must preserve contrast and hierarchy.
+Use the platform system sans-serif in both implementations to keep the product's hierarchy consistent without remote font dependencies.
 
-The browser companion uses CSS backdrop-filter and its own fallback. It is a design and interaction review surface, not a pixel-identical renderer.
+- Date: 11–12 sp/px, medium, approximately 1.5 tracking, uppercase.
+- Main title: 46 sp native / 52–58 px browser, medium weight, tight display tracking.
+- Section labels: 10–11 sp/px, semibold, tracked.
+- Progress statement: 15–16 sp/px, medium.
+- Task title: 15–16 sp/px, medium, 21–23 line height.
+- Task detail: 12–13 sp/px, quiet colour.
+- Editor title: 24–27 sp/px; field labels use tracked microcopy.
 
-## 5. Layout contract
+Do not introduce a decorative serif or a second display family until a licensed font and real-device rendering review justify it.
 
-The Today screen answers:
-1. What day is this?
-2. What matters today?
-3. What remains?
+## Geometry and spacing
 
-The first viewport contains:
-- date context and a concise human headline;
-- a useful daily progress summary;
-- a focus list with clear open/completed states;
-- a fast capture action.
+Use a 4 dp/px base rhythm.
 
-The first native slice intentionally omits destination navigation until Planner, Insights and Library have real workflows. When multiple destinations are implemented, compact widths will use bottom navigation and expanded widths may use a navigation rail. Primary touch targets meet Android guidance.
+- Main horizontal inset: 24.
+- Date-to-title gap: 12.
+- Header-to-progress gap: 34–36.
+- Progress-to-list gap: 34–38.
+- Task row minimum height: 72.
+- Check and primary touch targets: at least 48.
+- Editor top corners: 30.
+- Floating action radius: 24.
 
-## 6. Interaction and motion
+Task rows are not individually rounded or bordered cards. A hairline separator gives the list rhythm and lets the content breathe.
 
-- Task completion has an immediate, restrained visual response.
-- Adding or editing uses a focused sheet/dialog with validation.
-- Navigation transitions should preserve context.
-- Motion communicates a state change or spatial relationship.
-- Reduced-motion preferences disable non-essential animation.
-- Haptics, if introduced, must be subtle and configurable.
-- No critical action depends on hover.
+## Material roles
 
-## 7. Brand restraint
+| Role | Implementation | Use |
+|---|---|---|
+| Canvas | Dark mineral base with low-energy ambient fields | Full screen |
+| Content plane | No container, no blur | Headings, progress and task list |
+| Floating control | Haze Clear / CSS backdrop-filter, low tint and fine rim | Add task |
+| Focused sheet | Haze Regular / CSS layered glass, stronger tint and top-edge reflection | Task editor |
+| Fallback | Opaque high-contrast dark surface | When transparency is reduced or unsupported |
 
-The current avenlo text is a temporary working-name treatment. Do not invent a permanent monogram, symbol or final brand mark. Brand exploration is a separate design milestone and must include small-size, monochrome, accessibility and long-term usage tests.
+Glass is deliberately absent from the task rows. The sheet is the primary glass object because it changes spatial focus and sits above the content plane. The add action is a smaller, lighter object.
 
-## 8. Device quality
+Native Haze tuning starts at a restrained 7–11% tint, 0.30–0.52 specular response and low ambient response. CSS uses a stronger blur only on the editor sheet, not on list content. Exact optical output is platform-dependent.
 
-Visual review must include a mid-range Android device. The design must not depend on the most expensive GPU or the newest system blur APIs. When effects degrade, the app should remain beautiful, readable and fast.
+## Task states
 
-## 9. Acceptance checklist
+- **Open:** full Mist title, muted optional detail, quiet outlined completion ring.
+- **Completed:** same position and context, lower emphasis, line-through and filled jade check.
+- **Empty:** no card. A small mineral marker, one concise sentence and a direct invitation to add a task.
+- **Loading:** compact progress indicator in the content plane.
+- **Error:** plain text and an explicit retry action; no decorative error card.
 
-- [ ] Glass reads as a material, not a translucent flat card.
-- [ ] Backdrop content is visible but does not compete with text.
-- [ ] Edges and highlights are visible against both bright and dark backdrops.
-- [ ] Surface hierarchy is consistent across screens.
-- [ ] Task rows remain easy to scan.
-- [ ] Motion is brief and meaningful.
-- [ ] Reduced-motion and reduced-transparency fallbacks are readable.
-- [ ] Performance is measured on target hardware.
+## Editor
+
+The editor is a single-purpose lower sheet. It uses a tracked “CAPTURE” or “REFINE” label, a clear title, a title field with a visible character count, optional context and one full-width primary action. Fields use restrained underline treatment rather than generic outlined component boxes.
+
+The sheet must scroll when the keyboard reduces available height. The primary action remains reachable. Validation is inline, saving is explicit, and successful writes are confirmed by the task stream.
+
+## Motion
+
+Motion is state-led and short:
+- completion/check response: about 180 ms;
+- progress trace: about 260 ms;
+- editor entry/exit: about 220–280 ms;
+- no continuous ambient animation.
+
+Respect reduced-motion preferences. Never animate blur or lighting continuously.
+
+## Acceptance gates
+
+- [ ] Native and browser share the same hierarchy and semantic tokens.
+- [ ] Task rows read as a list, not a card collection.
+- [ ] The editor is the dominant glass surface.
+- [ ] Text remains readable over all backdrops.
+- [ ] Touch targets and semantics remain accessible.
+- [ ] Keyboard-visible editor is inspected on Android and browser where possible.
+- [ ] Actual native rendering and GPU behaviour are measured on a representative Android device.
