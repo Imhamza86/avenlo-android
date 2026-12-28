@@ -1,5 +1,6 @@
 package com.avenlo.app.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -244,7 +245,7 @@ private fun EmptyTodayState() {
 @Composable
 private fun TaskRow(task: Task, onToggle: () -> Unit, onEdit: () -> Unit) {
     val checkColor by animateColorAsState(if (task.isCompleted) Accent else Color(0xFF71807A), tween(180), label = "task-check")
-    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).animateContentSize(tween(180)), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onToggle, modifier = Modifier.size(48.dp).semantics {
             contentDescription = if (task.isCompleted) "Reopen " + task.title else "Complete " + task.title
         }) {
