@@ -339,7 +339,7 @@ private fun EditorField(label: String, value: String, onValueChange: (String) ->
         Text(label, color = Quiet, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold)
         BasicTextField(
             value = value, onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().heightIn(min = if (singleLine) 34.dp else 90.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (singleLine) 34.dp else 90.dp).semantics { contentDescription = label },
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = Mist, lineHeight = 24.sp),
             cursorBrush = SolidColor(Accent), singleLine = singleLine,
             minLines = if (singleLine) 1 else 3, maxLines = if (singleLine) 1 else 4,
