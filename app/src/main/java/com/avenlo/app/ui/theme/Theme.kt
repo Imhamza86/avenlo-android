@@ -5,21 +5,24 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val Ink = Color(0xFF0A0D14)
-val Mist = Color(0xFFF1F3FA)
-val Muted = Color(0xFFA0A9BB)
-val Violet = Color(0xFFC3B4FF)
-val Aqua = Color(0xFF9CE6DE)
-val GlassBase = Color(0xFF171E2B)
-val GlassRaised = Color(0xFF202A3A)
+// Avenlo's visual identity: mineral graphite, soft mineral light and restrained jade.
+val Ink = Color(0xFF0B1011)
+val Mist = Color(0xFFE8EBE4)
+val Muted = Color(0xFFA2ACA7)
+val Quiet = Color(0xFF71807A)
+val Accent = Color(0xFFA8C9B8)
+val AccentSoft = Color(0xFFB7A9CE)
+val GlassBase = Color(0xFF151D1C)
+val GlassRaised = Color(0xFF202A27)
+val Hairline = Color(0x26E8EBE4)
 
 @Composable
 fun AvenloTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Violet,
+            primary = Accent,
             onPrimary = Ink,
-            secondary = Aqua,
+            secondary = AccentSoft,
             onSecondary = Ink,
             background = Ink,
             onBackground = Mist,
@@ -27,8 +30,8 @@ fun AvenloTheme(content: @Composable () -> Unit) {
             onSurface = Mist,
             surfaceVariant = GlassRaised,
             onSurfaceVariant = Muted,
-            outline = Color(0xFF59657A),
-            surfaceTint = Violet
+            outline = Color(0xFF52615A),
+            surfaceTint = Accent
         ),
         content = content
     )
