@@ -50,7 +50,7 @@ h1{margin:12px 0 0;color:var(--mist);font-size:clamp(48px,13vw,58px);line-height
 .remaining{margin-left:auto;color:var(--quiet);font-size:12px;font-variant-numeric:tabular-nums}
 .task-list{display:grid}
 .task-row{display:grid;grid-template-columns:48px minmax(0,1fr) 42px;align-items:center;gap:6px;min-height:72px;border-bottom:1px solid var(--line);transition:opacity .18s var(--ease)}
-.task-row.is-completed{opacity:.58}
+.task-row.is-completed{opacity:1}
 .task-toggle{width:44px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;cursor:pointer;touch-action:manipulation}
 .check-ring{width:21px;height:21px;display:grid;place-items:center;border:1.35px solid rgba(162,172,167,.72);border-radius:50%;transition:background .18s,border-color .18s,transform .18s}
 .check-ring svg{width:13px;height:13px;opacity:0;transform:scale(.7);transition:opacity .16s,transform .16s}
@@ -115,7 +115,8 @@ h1{margin:12px 0 0;color:var(--mist);font-size:clamp(48px,13vw,58px);line-height
 }
 textarea.field{min-height:92px}
 .field::placeholder{color:rgba(162,172,167,.62)}
-.field:focus{border-bottom-color:var(--accent)}
+.field:focus{border-bottom-color:var(--accent);box-shadow:0 1px 0 rgba(168,201,184,.35)}
+.field:focus-visible{outline:none}
 .field-hint{display:flex;justify-content:space-between;gap:12px;color:var(--quiet);font-size:11px;line-height:16px}
 .field-error,.save-error{color:#ffb3a8}
 .save-button{
