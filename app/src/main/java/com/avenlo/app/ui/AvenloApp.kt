@@ -80,10 +80,10 @@ fun AvenloApp(viewModel: TasksViewModel) {
         Box(Modifier.fillMaxSize()) {
             Box(
                 Modifier.fillMaxSize().hazeSource(hazeState)
-                    .background(Brush.linearGradient(listOf(Color(0xFF0B1011), Color(0xFF111918), Color(0xFF0B1011))))
+                    .background(Brush.linearGradient(listOf(Color(0xFF0A0D14), Color(0xFF111827), Color(0xFF0A0D14))))
             ) {
-                Box(Modifier.size(300.dp).align(Alignment.TopEnd).offset(x = 150.dp, y = (-135).dp).blur(76.dp).background(Color(0x254E796A), CircleShape))
-                Box(Modifier.size(220.dp).align(Alignment.BottomStart).offset(x = (-150).dp, y = 100.dp).blur(68.dp).background(Color(0x1C9B8DB9), CircleShape))
+                Box(Modifier.size(300.dp).align(Alignment.TopEnd).offset(x = 150.dp, y = (-135).dp).blur(76.dp).background(Color(0x259CE6DE), CircleShape))
+                Box(Modifier.size(220.dp).align(Alignment.BottomStart).offset(x = (-150).dp, y = 100.dp).blur(68.dp).background(Color(0x1FC3B4FF), CircleShape))
             }
             Scaffold(
                 containerColor = Color.Transparent,
@@ -187,7 +187,7 @@ private fun TodayScreen(
                         }
                 ) {
                     Box(Modifier.fillMaxWidth(animated).fillMaxHeight().clip(CircleShape)
-                        .background(Brush.horizontalGradient(listOf(Accent.copy(alpha = 0.82f), AccentSoft.copy(alpha = 0.82f)))))
+                        .background(Brush.horizontalGradient(listOf(AccentSoft.copy(alpha = 0.82f), Accent.copy(alpha = 0.82f)))))
                 }
             }
         }
@@ -232,8 +232,8 @@ private fun TodayScreen(
 @Composable
 private fun EmptyTodayState() {
     Column(Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 40.dp)) {
-        Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0x1AA8C9B8)).border(1.dp, Color(0x3DA8C9B8), CircleShape), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(12.dp).clip(CircleShape).background(Accent.copy(alpha = 0.88f)))
+        Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0x1A9CE6DE)).border(1.dp, Color(0x3D9CE6DE), CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(12.dp).clip(CircleShape).background(AccentSoft.copy(alpha = 0.88f)))
         }
         Spacer(Modifier.height(20.dp))
         Text("Your day is open.", color = Mist, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
@@ -250,7 +250,7 @@ private fun TaskRow(task: Task, onToggle: () -> Unit, onEdit: () -> Unit) {
             contentDescription = if (task.isCompleted) "Reopen " + task.title else "Complete " + task.title
         }) {
             Box(Modifier.size(22.dp).clip(CircleShape).border(1.35.dp, checkColor, CircleShape)
-                .background(if (task.isCompleted) Accent else Color.Transparent), contentAlignment = Alignment.Center) {
+                .background(if (task.isCompleted) AccentSoft else Color.Transparent), contentAlignment = Alignment.Center) {
                 if (task.isCompleted) Icon(Icons.Outlined.Check, null, Modifier.size(15.dp), tint = Ink)
             }
         }
