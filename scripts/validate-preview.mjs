@@ -43,4 +43,4 @@ assert.match(html, /\.task-row\{display:grid/, "tasks must use the unboxed typog
 assert.doesNotMatch(html, /\.task-row\{[^}]*backdrop-filter/, "task rows must not be glass cards");
 assert.match(html, /class="progress-block"/, "progress must use the compact integrated instrument");
 
-console.log("Avenlo Today preview checks passed: Quiet Instrument layout, mobile contract, native task scope, accessibility, reduced motion/transparency, inline JavaScript, service worker and PWA manifest."); mobile contract, native task scope, accessibility, reduced motion/transparency, inline JavaScript, service worker and PWA manifest.");
+console.log("Avenlo Today preview checks passed: Quiet Instrument layout, mobile contract, native task scope, accessibility, reduced motion/transparency, inline JavaScript, service worker and PWA manifest.");
