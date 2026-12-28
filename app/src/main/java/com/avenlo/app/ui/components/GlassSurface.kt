@@ -39,8 +39,8 @@ fun GlassSurface(
         GlassMaterial.Control -> RoundedCornerShape(26.dp)
     }
     val tint = when (material) {
-        GlassMaterial.Focused -> Color(0xFFB8D0C2).copy(alpha = 0.105f)
-        GlassMaterial.Control -> Color(0xFFE8EBE4).copy(alpha = 0.055f)
+        GlassMaterial.Focused -> Color(0xFFC3B4FF).copy(alpha = 0.085f)
+        GlassMaterial.Control -> Color(0xFF9CE6DE).copy(alpha = 0.045f)
     }
     val elevation = if (material == GlassMaterial.Focused) 28.dp else 14.dp
     val style = remember(material) {
@@ -59,9 +59,9 @@ fun GlassSurface(
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    0f to Color(0xFF26312D).copy(alpha = 0.98f),
-                    0.42f to Color(0xFF1B2421).copy(alpha = 0.97f),
-                    1f to Color(0xFF111817).copy(alpha = 0.99f)
+                    0f to Color(0xFF25283A).copy(alpha = 0.98f),
+                    0.42f to Color(0xFF1B2232).copy(alpha = 0.97f),
+                    1f to Color(0xFF111827).copy(alpha = 0.99f)
                 )
             )
             .border(1.dp, Color.White.copy(alpha = 0.13f), shape)
@@ -75,7 +75,7 @@ fun GlassSurface(
                         listOf(
                             Color.Transparent,
                             Color.White.copy(alpha = if (material == GlassMaterial.Focused) 0.42f else 0.24f),
-                            Color(0xFFA8C9B8).copy(alpha = 0.18f),
+                            Color(0xFF9CE6DE).copy(alpha = 0.18f),
                             Color.Transparent
                         )
                     )
