@@ -1,59 +1,58 @@
 # Avenlo Today — browser companion
 
 **Live preview:** https://imhamza86.github.io/avenlo-android/  
-**Role:** Mobile-first, interactive companion for reviewing the native Android Today experience  
-**Native reference:** PR #11, `feature/today-task-composer`  
-**Hosting:** GitHub Pages (repository-root static site)
+**Design direction:** Quiet Instrument  
+**Role:** Interactive mobile review companion  
+**Native source of truth:** Kotlin + Jetpack Compose + Room  
+**Hosting:** GitHub Pages
 
 ## Experience
 
-The preview opens directly into the Today workflow. It is intentionally not a marketing site or a dashboard. The current browser surface mirrors the native Today hierarchy:
+The preview opens directly into Today. It is an application-like mobile surface, not a marketing page or desktop dashboard.
 
-- Localized current date and the Today heading.
-- Daily completion summary and progress indicator.
-- Quiet task rows with complete/reopen and edit actions.
-- Empty, loading and storage-error states.
-- A focused bottom-sheet task editor with title validation, a 120-character count, optional context, saving feedback and success/error messaging.
-- A floating add-task action and keyboard-aware sheet sizing.
+The new composition is built around:
+- a quiet date anchor and single Today headline;
+- a compact progress instrument without a dashboard card;
+- a typographic task list with hairline separators;
+- active tasks followed by a quieter completed group;
+- one floating glass capture action;
+- a focused lower-sheet editor.
 
-Planner, Insights, Library, date navigation, task deletion and unrelated exploratory controls are intentionally not exposed here. They are not part of the verified native Today milestone.
-
-## Use it on a phone
-
-Open the live preview in Android Chrome. The page uses the available viewport as an application surface, respects safe-area insets, and supports touch and keyboard interaction. The PWA manifest allows the browser's **Add to Home screen** flow where supported. Browser chrome remains under browser control.
-
-On larger screens the app remains a constrained, centered mobile-width experience rather than expanding into a desktop dashboard.
+Task rows are intentionally unboxed. Glass is reserved for the floating action and the editor, where it communicates depth and focus.
 
 ## Interactions
 
-- Add a task with a required title and optional detail.
-- Edit a task without changing its completion state.
-- Complete or reopen a task.
-- See progress and remaining-task counts update immediately.
-- Reset the browser preview data using the small reset action beneath the Today content.
+- Create a task with a required title and optional detail.
+- Edit a task without changing completion state.
+- Complete and reopen tasks.
+- See progress and open-task count update.
+- Dismiss the editor with its close action, backdrop or Escape.
+- Validate blank titles and the 120-character limit.
+- Preserve browser tasks after reload.
+- Use focus management and keyboard-aware sheet sizing.
+- Reset only the browser preview data with the small review control.
 
-Task titles are normalized like the native validator: leading/trailing whitespace is removed, repeated whitespace is collapsed, blank titles are rejected, and the maximum is 120 characters.
+The preview retains the existing `avenlo.today.preview.v1` localStorage key and task schema so the visual reset does not discard browser-local work. Browser data is independent of Android Room and is not synchronized.
 
-## Persistence and privacy
+## Responsive behaviour
 
-Browser tasks are stored under a preview-specific localStorage key in the current browser profile. They are independent of the Android Room database and are never synchronized with the Android application, GitHub or a remote service. If browser storage is unavailable, the preview explains that changes are session-only. Resetting preview data does not affect native Android data.
+The app uses the phone viewport with safe-area insets and a 480 px maximum content width. It remains a constrained mobile experience on wider screens. The sheet responds to Visual Viewport resize/scroll events and moves focused fields into view when the on-screen keyboard changes available height.
 
-The initial browser workspace is empty, matching a fresh native installation. The preview does not seed illustrative tasks or claim that sample content is real user data.
+The browser cannot control browser chrome or guarantee that a hosted test browser exposes an actual device keyboard. Keyboard-visible validation must be reported separately from simulated viewport resizing.
 
-## Visual relationship to Android
+## Design language
 
-The native app remains authoritative. This companion follows the Android Today composition and Avenlo's current tokens: dark canvas, Mist text, Muted secondary text, Violet primary accent and Aqua secondary accent. Primary progress surfaces, clearer task rows and the focused editor use distinct material treatments.
+Quiet Instrument uses mineral graphite, soft Mist text, cool supporting greys and a restrained violet and aqua accents. The task list is an unboxed typographic plane. The floating action uses shallow CSS glass; the editor uses a deeper translucent sheet with a fine top rim and controlled blur.
 
-Android uses Jetpack Compose and Haze source-backed glass. The browser uses CSS backdrop filters and layered translucent surfaces. Their exact blur, refraction, light response, font rasterization and motion cannot be pixel-identical across rendering engines.
+No remote fonts are loaded. Reduced-motion and reduced-transparency CSS fallbacks are included.
 
-## What this preview does not prove
+## Boundaries
 
-- It is not an APK and does not run Kotlin, Compose or Room.
-- It does not synchronize with native tasks.
-- It does not prove Android lifecycle, database durability, TalkBack behaviour, GPU cost or physical-device performance.
-- Browser-local storage can be cleared by the user or browser.
-- The PWA shell can be cached, but a browser's first visit still requires a network connection.
+- Browser state is local to the current browser profile.
+- No synchronization with Room or a remote service is implemented.
+- The preview does not prove native lifecycle, GPU performance, TalkBack behaviour or Android keyboard behaviour.
+- Native and browser material output will differ because Compose/Haze and CSS use different renderers.
 
-## Deployment
+## Deployment and checks
 
-GitHub Actions workflow `.github/workflows/deploy-pages.yml` publishes the repository root to GitHub Pages after relevant changes reach `main`. Preview CI validates the HTML contract, inline JavaScript syntax, service-worker syntax and PWA manifest.
+GitHub Actions validates the mobile contract, accessible modal, task actions, localStorage, reduced-motion/transparency fallbacks, Visual Viewport handling, inline JavaScript, service worker and PWA manifest. GitHub Pages deploys the repository root from the default branch after the reviewed changes are merged.

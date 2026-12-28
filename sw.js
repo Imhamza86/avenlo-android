@@ -1,4 +1,4 @@
-const CACHE_NAME = "avenlo-today-v4";
+const CACHE_NAME = "avenlo-today-v5-quiet-instrument";
 const BASE_PATH = new URL("./", self.location).pathname;
 const APP_SHELL = [
   BASE_PATH,

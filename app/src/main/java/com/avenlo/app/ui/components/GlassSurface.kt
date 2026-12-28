@@ -1,6 +1,5 @@
 package com.avenlo.app.ui.components
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -23,57 +22,64 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 
-/** Shared backdrop source for Avenlo's foreground glass materials. */
 val LocalAvenloHazeState = staticCompositionLocalOf<HazeState?> { null }
 
-/**
- * Avenlo's reusable glass material.
- *
- * Haze supplies source-backed blur, refraction and lighting. A translucent
- * gradient remains as a graceful fallback when no source is provided.
- */
+/** Glass is reserved for spatial emphasis, not used as a default task container. */
+enum class GlassMaterial { Focused, Control }
+
 @Composable
-fun GlassSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
+fun GlassSurface(
+    modifier: Modifier = Modifier,
+    material: GlassMaterial = GlassMaterial.Focused,
+    content: @Composable BoxScope.() -> Unit
+) {
     val hazeState = LocalAvenloHazeState.current
-    val style = remember {
-        GlassStyle.regular.then {
-            tint(Color.White.copy(alpha = 0.12f))
+    val shape = when (material) {
+        GlassMaterial.Focused -> RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+        GlassMaterial.Control -> RoundedCornerShape(26.dp)
+    }
+    val tint = when (material) {
+        GlassMaterial.Focused -> Color(0xFFC3B4FF).copy(alpha = 0.085f)
+        GlassMaterial.Control -> Color(0xFF9CE6DE).copy(alpha = 0.045f)
+    }
+    val elevation = if (material == GlassMaterial.Focused) 28.dp else 14.dp
+    val style = remember(material) {
+        (if (material == GlassMaterial.Focused) GlassStyle.regular else GlassStyle.clear).then {
+            tint(tint)
             shape(shape)
-            specularIntensity(0.58f)
-            ambientResponse(0.22f)
+            lightPosition(if (material == GlassMaterial.Focused) Alignment.TopStart else Alignment.TopCenter)
+            specularIntensity(if (material == GlassMaterial.Focused) 0.52f else 0.30f)
+            ambientResponse(if (material == GlassMaterial.Focused) 0.20f else 0.11f)
         }
     }
-    val material = if (hazeState != null) {
+    val renderedMaterial = if (hazeState != null) {
         Modifier.hazeGlass(input = HazeInput.Sources(hazeState), style = style)
     } else {
         Modifier
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    0f to Color(0x35FFFFFF),
-                    0.22f to Color(0x20B8A7FF),
-                    0.58f to Color(0x141C2638),
-                    1f to Color(0x1AFFFFFF)
+                    0f to Color(0xFF25283A).copy(alpha = 0.98f),
+                    0.42f to Color(0xFF1B2232).copy(alpha = 0.97f),
+                    1f to Color(0xFF111827).copy(alpha = 0.99f)
                 )
             )
-            .border(
-                1.dp,
-                Brush.linearGradient(
-                    0f to Color(0x72FFFFFF),
-                    0.38f to Color(0x25D9D0FF),
-                    1f to Color(0x20FFFFFF)
-                ),
-                shape
-            )
+            .border(1.dp, Color.White.copy(alpha = 0.13f), shape)
     }
-    Box(
-        modifier.animateContentSize().shadow(24.dp, shape, clip = false)
-            .then(material)
-    ) {
+
+    Box(modifier.shadow(elevation, shape, clip = false).then(renderedMaterial)) {
         Box(
             Modifier.align(Alignment.TopCenter).fillMaxWidth().height(1.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0x88FFFFFF), Color(0x20B8A7FF), Color.Transparent)))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            Color.White.copy(alpha = if (material == GlassMaterial.Focused) 0.42f else 0.24f),
+                            Color(0xFF9CE6DE).copy(alpha = 0.18f),
+                            Color.Transparent
+                        )
+                    )
+                )
         )
         content()
     }

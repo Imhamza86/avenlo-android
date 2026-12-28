@@ -2,12 +2,12 @@
   "id": "./",
   "name": "Avenlo — Today",
   "short_name": "Avenlo",
-  "description": "A quiet, tactile space for daily focus.",
+  "description": "A quiet place to see what matters today.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#090d15",
-  "theme_color": "#090d15",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
   "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }

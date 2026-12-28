@@ -1,81 +1,82 @@
-# Design System
+# Design System — Quiet Instrument
 
-**Status:** Initial token set; ongoing implementation  
+**Status:** Redesign implementation in review; visual and device acceptance pending  
 **Scope:** Native Android and browser companion  
-**Last reviewed:** 2026-12-27
+**Last reviewed:** 2026-12-28
 
-## 1. Identity boundary
+## Identity boundary
 
-Avenlo is a working product name. No final logo, monogram, app icon or brand identity has been approved. The browser companion's abstract orb is a temporary PWA install icon only. Do not use it as a final brand asset.
+Avenlo is a working product name. No final logo, monogram, app icon or brand identity has been approved. Do not treat the abstract orb PWA icon as a final brand asset.
 
-## 2. Colour tokens
+## Colour tokens
 
 | Token | Hex | Role |
 |---|---|---|
-| Ink | #0A0D14 | Primary dark canvas |
+| Ink | #0A0D14 | Primary mineral charcoal canvas |
 | Mist | #F1F3FA | Primary text |
 | Muted | #A0A9BB | Secondary text |
-| Violet | #C3B4FF | Primary accent and progress |
-| Aqua | #9CE6DE | Secondary accent and ambient light |
-| Glass Base | #171E2B | Raised dark material base |
-| Glass Raised | #202A3A | Secondary raised surface |
+| Violet | #C3B4FF | Restrained primary accent and progress |
+| Aqua | #9CE6DE | Secondary accent, completed state and ambient light |
+| Glass Base | #171E2B | Raised dark fallback |
+| Glass Raised | #202A3A | Focused dark fallback |
 
-Use semantic tokens in components. Avoid hardcoding one-off accent colours in screens.
+Use semantic tokens. Violet is a controlled signal, not a dominant wash. Aqua provides a secondary optical note and completed-state cue. Do not introduce an unrelated accent palette.
 
-## 3. Material tokens
+## Typography
 
-| Material | Native implementation | Intended role |
-|---|---|---|
-| Canvas | Dark gradient and ambient light | Establish depth |
-| Regular Glass | Haze Regular | Text-heavy panels and cards |
-| Clear Glass | Haze Clear | Controls where backdrop detail should remain visible |
-| Fallback surface | Translucent gradient with edge | When source-backed rendering is unavailable |
-| Solid surface | Material 3 surface token | Dialogs or high-contrast contexts where translucency is inappropriate |
+System sans-serif on both platforms. Remote font downloads remain disabled until licensing, size, variable-font support and device rendering have been reviewed.
 
-The current reusable native GlassSurface uses Haze Regular with a controlled white tint, 26 dp rounded corners, restrained specular response and a non-Haze fallback.
+| Role | Native | Browser |
+|---|---:|---:|
+| Date | 11–12 sp | 11–12 px |
+| Display title | 46 sp | 52–58 px |
+| Section label | 10–11 sp | 10–11 px |
+| Progress statement | 15–16 sp | 15–16 px |
+| Task title | 15–16 sp | 15–16 px |
+| Task detail | 12–13 sp | 12–13 px |
+| Editor heading | 24–27 sp | 27 px |
 
-## 4. Shape and spacing
+## Geometry
 
-- Use a 4 dp base spacing rhythm.
-- Keep task rows compact but comfortable to scan.
-- Use generous corners for primary glass panels.
-- Reserve capsule shapes for small metadata and status, not every control.
-- Preserve 48 dp minimum interactive targets.
-- Keep content padding responsive rather than hardcoding device-specific widths.
+- Base spacing: 4.
+- Main inset: 24.
+- Task row minimum height: 72.
+- Touch target: at least 48.
+- Editor top radius: 30.
+- Floating control radius: 24.
+- Progress trace: 2.
+- Task separators: 1 dp/px hairline.
 
-Current implementation uses 26 dp glass panels and 20 dp primary action corners. These are starting tokens, not a frozen visual specification.
+Task rows are not rounded cards. There is no large progress tile, website-style header/footer or placeholder navigation.
 
-## 5. Typography
+## Material hierarchy
 
-The native application currently uses Material 3 typography with system sans-serif fallback. The browser companion uses DM Sans for interface text and Manrope for display hierarchy through Google Fonts.
+1. **Canvas:** mineral charcoal with low-intensity violet and aqua ambient light.
+2. **Content plane:** headings, progress and task rows remain unboxed.
+3. **Clear glass control:** shallow blur, restrained tint and fine rim for the floating Add action.
+4. **Regular glass editor:** stronger source-backed blur, controlled tint, edge response and specular highlight.
+5. **Solid fallback:** opaque high-contrast dark surface.
 
-A native custom font decision is deferred until font licensing, download size, variable-font support and device rendering have been reviewed. Text hierarchy and accessibility take priority over a particular typeface.
+Native uses Haze Glass. Browser uses CSS backdrop-filter. Their optical output may differ; preserve material roles, contrast and hierarchy.
 
-## 6. Iconography
+## Interaction and accessibility
 
-Use one consistent outlined icon family with clear semantic labels. Avoid emoji and Unicode glyphs as interface icons. Every icon-only action needs a content description and an accessible target.
+- Open/completed states differ by shape, line-through and text treatment, not colour alone.
+- Every icon action has a semantic label.
+- Minimum interactive targets remain 48 dp/px.
+- Progress exposes range semantics.
+- Editor focus is managed and background content is inert while open.
+- Keyboard resizing updates available sheet height and focused-field scroll position.
+- Reduced-motion and reduced-transparency browser fallbacks are included; native platform preference and device behaviour remain device-review items.
 
-## 7. Motion
+## Motion
 
-Motion should explain state, not decorate empty space.
+- Task completion: 180 ms.
+- Progress: 260 ms.
+- Sheet: 220–280 ms.
+- No perpetual ambient movement.
+- Reduced motion removes non-essential transitions.
 
-- Task completion: quick state transition.
-- Surface size changes: spring-like, low-amplitude movement.
-- Dialogs: clear entry and exit with no long delay.
-- Navigation: preserve context and avoid disorienting motion.
-- Reduced motion: disable non-essential movement.
+## Cross-platform contract
 
-The native glass component currently animates size changes. Broader motion specifications remain to be implemented and device-reviewed.
-
-## 8. Accessibility and fallback
-
-- Text must remain readable over the captured backdrop.
-- Glass must not be the only signal of state.
-- Respect reduced-transparency and reduced-motion settings.
-- Use opaque, high-contrast fallback surfaces when required.
-- Avoid excessive chromatic aberration and large blur radii.
-- Profile on mid-range Android hardware before increasing glass coverage.
-
-## 9. Cross-surface consistency
-
-The browser companion uses CSS backdrop-filter and browser animation APIs. The native app uses Haze and Compose. Their exact optical output will differ by platform; maintain consistent hierarchy, colour intent, spacing and interaction semantics rather than forcing pixel parity.
+The native app remains the source of truth. The browser companion has independent localStorage and is not connected to Room. Both surfaces share semantic tokens, hierarchy, task grouping, editor intent and interaction states. Their optical rendering is allowed to differ by platform.
