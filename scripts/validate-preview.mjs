@@ -23,6 +23,7 @@ assert.match(html, /MAX_TITLE_LENGTH=120/, "title validation must match native 1
 assert.match(html, /prefers-reduced-motion:reduce/, "reduced-motion preferences must be respected");
 assert.match(html, /prefers-reduced-transparency:reduce/, "reduced-transparency fallback must exist");
 assert.match(html, /visualViewport\.addEventListener\("resize"/, "editor must respond to mobile keyboard viewport changes");
+assert.match(html, /Math\.min\(viewport\.height,layoutHeight/, "visual viewport height must be bounded to the layout viewport");
 assert.match(html, /safe-area-inset-bottom/, "bottom actions must respect the device safe area");
 assert.doesNotMatch(html, /data-view="(planner|insights|library)"/, "unimplemented destinations must not appear");
 assert.doesNotMatch(html, /data-action="delete"/, "preview must not expose task deletion outside the native Today scope");
