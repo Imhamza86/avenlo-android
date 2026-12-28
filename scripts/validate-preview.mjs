@@ -38,4 +38,9 @@ assert.equal(manifest.start_url, "./", "PWA start URL must remain within the Git
 assert.equal(manifest.scope, "./", "PWA scope must remain within the GitHub Pages project path");
 assert.ok(manifest.icons?.some(icon => icon.src === "./icon.svg"), "PWA icon must be declared");
 
-console.log("Avenlo Today preview checks passed: mobile contract, native task scope, accessibility, reduced motion/transparency, inline JavaScript, service worker and PWA manifest.");
+assert.match(html, /--accent:#a8c9b8/, "Quiet Instrument mineral accent must be present");
+assert.match(html, /\.task-row\{display:grid/, "tasks must use the unboxed typographic list layout");
+assert.doesNotMatch(html, /\.task-row\{[^}]*backdrop-filter/, "task rows must not be glass cards");
+assert.match(html, /class="progress-block"/, "progress must use the compact integrated instrument");
+
+console.log("Avenlo Today preview checks passed: Quiet Instrument layout, mobile contract, native task scope, accessibility, reduced motion/transparency, inline JavaScript, service worker and PWA manifest."); mobile contract, native task scope, accessibility, reduced motion/transparency, inline JavaScript, service worker and PWA manifest.");
