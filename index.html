@@ -87,7 +87,7 @@ h1{margin:12px 0 0;color:var(--mist);font-size:clamp(48px,13vw,58px);line-height
 .fab:active{transform:translateY(1px) scale(.985)}
 .fab svg{width:19px;height:19px;color:var(--accent)}
 .fab span{font-size:13px;font-weight:620;letter-spacing:.05px}
-.editor-overlay{position:fixed;z-index:10;left:0;right:0;top:var(--visual-offset,0px);height:var(--visual-height,100dvh);display:flex;align-items:flex-end;justify-content:center;background:rgba(3,6,14,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s var(--ease)}
+.editor-overlay{position:fixed;z-index:10;left:0;right:0;top:var(--visual-offset,0px);height:calc(var(--visual-height,100dvh) - 4px);display:flex;align-items:flex-end;justify-content:center;background:rgba(3,6,14,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s var(--ease)}
 .editor-overlay.open{opacity:1;pointer-events:auto}
 .editor-sheet{
   position:relative;width:min(100%,480px);max-height:min(calc(var(--visual-height,100dvh) - 12px),760px);overflow-y:auto;overscroll-behavior:contain;
