@@ -24,6 +24,7 @@ assert.match(html, /prefers-reduced-motion:reduce/, "reduced-motion preferences 
 assert.match(html, /prefers-reduced-transparency:reduce/, "reduced-transparency fallback must exist");
 assert.match(html, /visualViewport\.addEventListener\("resize"/, "editor must respond to mobile keyboard viewport changes");
 assert.match(html, /Math\.min\(viewport\.height,layoutHeight/, "visual viewport height must be bounded to the layout viewport");
+assert.match(html, /height:calc\(var\(--visual-height,100dvh\) - 4px\)/, "editor overlay must remain inside the keyboard-reduced viewport");
 assert.match(html, /safe-area-inset-bottom/, "bottom actions must respect the device safe area");
 assert.doesNotMatch(html, /data-view="(planner|insights|library)"/, "unimplemented destinations must not appear");
 assert.doesNotMatch(html, /data-action="delete"/, "preview must not expose task deletion outside the native Today scope");
