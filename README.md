@@ -9,7 +9,7 @@
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml/badge.svg"></a>
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml"><img alt="Preview deployment" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml/badge.svg"></a>
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml"><img alt="Preview CI" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml/badge.svg"></a>
-  <a href="https://imhamza86.github.io/avenlo-android/"><img alt="Interactive preview" src="https://img.shields.io/badge/preview-interactive-A8C9B8"></a>
+  <a href="https://imhamza86.github.io/avenlo-android/"><img alt="Interactive preview" src="https://img.shields.io/badge/preview-interactive-C3B4FF"></a>
 </p>
 
 ---
