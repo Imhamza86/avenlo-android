@@ -42,7 +42,7 @@ The browser cannot control browser chrome or guarantee that a hosted test browse
 
 ## Design language
 
-Quiet Instrument uses mineral graphite, soft Mist text, cool supporting greys and a restrained mineral-jade accent. The task list is an unboxed typographic plane. The floating action uses shallow CSS glass; the editor uses a deeper translucent sheet with a fine top rim and controlled blur.
+Quiet Instrument uses mineral graphite, soft Mist text, cool supporting greys and a restrained violet and aqua accents. The task list is an unboxed typographic plane. The floating action uses shallow CSS glass; the editor uses a deeper translucent sheet with a fine top rim and controlled blur.
 
 No remote fonts are loaded. Reduced-motion and reduced-transparency CSS fallbacks are included.
 
