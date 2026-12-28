@@ -68,7 +68,7 @@ fun AvenloApp(viewModel: TasksViewModel) {
     val scope = rememberCoroutineScope()
     val addStyle = remember {
         GlassStyle.clear.then {
-            tint(Color(0xFFE8EBE4).copy(alpha = 0.07f))
+            tint(Mist.copy(alpha = 0.07f))
             shape(RoundedCornerShape(24.dp))
             lightPosition(Alignment.TopStart)
             specularIntensity(0.34f)
@@ -281,7 +281,7 @@ private fun TaskEditorSheet(task: Task?, onDismiss: () -> Unit, onSave: (String,
 
     ModalBottomSheet(
         onDismissRequest = onDismiss, containerColor = Color.Transparent, contentColor = Mist,
-        tonalElevation = 0.dp, scrimColor = Color(0xB80A1010),
+        tonalElevation = 0.dp, scrimColor = Color(0xB80A0D14),
         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
         dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 3.dp).size(34.dp, 4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.30f))) }
     ) {
