@@ -39,7 +39,8 @@ assert.equal(manifest.start_url, "./", "PWA start URL must remain within the Git
 assert.equal(manifest.scope, "./", "PWA scope must remain within the GitHub Pages project path");
 assert.ok(manifest.icons?.some(icon => icon.src === "./icon.svg"), "PWA icon must be declared");
 
-assert.match(html, /--accent:#a8c9b8/, "Quiet Instrument mineral accent must be present");
+assert.match(html, /--accent:#c3b4ff/, "original Avenlo violet accent must remain restrained and semantic");
+assert.match(html, /--accent-soft:#9ce6de/, "original Avenlo aqua accent must remain available for secondary state and light");
 assert.match(html, /\.task-row\{display:grid/, "tasks must use the unboxed typographic list layout");
 assert.doesNotMatch(html, /\.task-row\{[^}]*backdrop-filter/, "task rows must not be glass cards");
 assert.doesNotMatch(html, /\.task-row\.is-completed\{opacity:/, "completed tasks must remain readable without dimming the whole row");
