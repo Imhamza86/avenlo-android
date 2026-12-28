@@ -1,7 +1,7 @@
 # Avenlo
 
 <p align="center">
-  <strong>A quiet, tactile workspace for intentional daily progress.</strong><br>
+  <strong>A quiet instrument for seeing what matters today.</strong><br>
   <sub>Android-first · Local-first · Kotlin · Jetpack Compose</sub>
 </p>
 
@@ -9,7 +9,7 @@
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml"><img alt="Android CI" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml/badge.svg"></a>
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml"><img alt="Preview deployment" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/deploy-pages.yml/badge.svg"></a>
   <a href="https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml"><img alt="Preview CI" src="https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml/badge.svg"></a>
-  <a href="https://imhamza86.github.io/avenlo-android/"><img alt="Interactive preview" src="https://img.shields.io/badge/preview-interactive-9B8CE5"></a>
+  <a href="https://imhamza86.github.io/avenlo-android/"><img alt="Interactive preview" src="https://img.shields.io/badge/preview-interactive-A8C9B8"></a>
 </p>
 
 ---
@@ -29,7 +29,7 @@ The product is being developed as a native Android application. A browser compan
 - **[Follow Android CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/android-ci.yml)** — unit tests, debug APK build and lint.
 - **[Follow Preview CI](https://github.com/Imhamza86/avenlo-android/actions/workflows/preview-ci.yml)** — browser JavaScript, PWA manifest and service-worker validation.
 - **[Download the current debug APK](https://github.com/Imhamza86/avenlo-android/actions/runs/52001871485)** — run 25 artifact; temporary CI download, not a production release.
-- **[Read product and engineering decisions](docs/)** — scope, architecture, quality gates and design direction.
+- **[Read product and engineering decisions](docs/)** — scope, architecture, quality gates and the [Quiet Instrument Today specification](docs/TODAY_QUIET_INSTRUMENT.md).
 
 The browser companion is a functional prototype, not the Android binary. On Android Chrome, it can be added to the home screen and opened in a standalone window. It does not connect to the Android Room database. The native app remains the source of truth for Android behaviour.
 
@@ -40,8 +40,8 @@ The browser companion is a functional prototype, not the Android binary. On Andr
 | Native Android shell | Kotlin + Jetpack Compose + Material 3 |
 | Daily tasks | Create, edit, complete and observe tasks |
 | Persistence | Room / SQLite, local-first |
-| Visual material | Avenlo tokens and Haze glass rendering integration |
-| Browser companion | Native-aligned Today experience with browser-local persistence |
+| Visual material | Quiet Instrument hierarchy with focused Haze glass surfaces |
+| Browser companion | Quiet Instrument Today companion with browser-local persistence |
 | Automated checks | Unit tests, debug APK build and Android lint workflow |
 | Device verification | Not yet recorded |
 | Public release | Not scheduled |
